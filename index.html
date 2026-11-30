@@ -1357,6 +1357,67 @@
       padding: 24px;
     }
     .gate.open { display: flex; }
+
+    /* Owner Multi-Kitchen Manager */
+    .kitchen-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .kitchen-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kitchen-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .kitchen-row-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kitchen-row-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .kitchen-ops {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
   </style>
 </head>
 <body>
@@ -1364,6 +1425,16 @@
   <div style="position:fixed;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
     <img src="https://jinquanaccount.github.io/tan-kitchen/share-cover.png" width="320" height="320" alt="谭大厨的私家厨房" />
   </div>
+  <!-- Kitchen Not Found Overlay -->
+  <div id="kitchenNotFound" class="gate">
+    <div class="dialog" style="text-align:center;">
+      <img src="./icon.svg" alt="icon" style="width:52px;height:52px;border-radius:14px;margin-bottom:10px;" />
+      <h2 style="margin:0 0 6px;font-size:18px;">未找到该私家厨房</h2>
+      <p id="kitchenNotFoundDesc" style="margin:0 0 16px;font-size:13px;color:var(--text-sub);"></p>
+      <button id="backDefaultKitchenBtn" class="btn-primary" type="button">返回默认厨房</button>
+    </div>
+  </div>
+
   <!-- Optional Full-Site Passcode Gate -->
   <div id="passcodeGate" class="gate">
     <div class="dialog" style="text-align:center;">
@@ -1423,7 +1494,10 @@
       <div class="form-card">
         <div class="section-title">
           <span id="formTitle">上传新菜</span>
-          <button id="cancelEditBtn" class="btn-ghost" type="button" style="display:none;">取消编辑</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="openKitchensMgrBtn" class="btn-ghost" type="button" style="display:none;padding:5px 10px;font-size:12px;">管理分店</button>
+            <button id="cancelEditBtn" class="btn-ghost" type="button" style="display:none;">取消编辑</button>
+          </div>
         </div>
 
         <form id="dishForm">
@@ -1575,11 +1649,48 @@
   <div id="successModal" class="modal-backdrop">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <h3 style="margin:0 0 10px;font-size:17px;text-align:center;">已提交给谭大厨</h3>
+      <h3 id="successTitle" style="margin:0 0 10px;font-size:17px;text-align:center;">点菜已提交</h3>
       <div id="successPreview" class="recipe-box" style="margin:0 0 14px;font-size:13.5px;"></div>
       <div style="display:flex;gap:8px;">
         <button id="copyOrderBtn" class="btn-primary" type="button" style="flex:1;">复制发微信</button>
         <button id="closeSuccessBtn" class="btn-ghost" type="button" style="padding:12px 16px;">查看订单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Multi-Kitchen Manager Sheet -->
+  <div id="kitchensModal" class="modal-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="section-title" style="margin-bottom:10px;">
+        <span>管理多厨房分店</span>
+        <button id="closeKitchensBtn" class="btn-ghost" type="button" style="padding:4px 10px;font-size:12px;">关闭</button>
+      </div>
+      <div id="kitchensList" class="kitchen-list"></div>
+
+      <div style="border-top:1px solid var(--surface-muted);padding-top:14px;">
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;">给亲友开设新厨房</div>
+        <form id="createKitchenForm">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="newKitchenId">网址代号（英文/数字）*</label>
+              <input id="newKitchenId" type="text" placeholder="如：wang" required maxlength="24" />
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="newKitchenPass">大厨口令 *</label>
+              <input id="newKitchenPass" type="text" placeholder="如：6666" required maxlength="20" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="newKitchenName">厨房名称 *</label>
+            <input id="newKitchenName" type="text" placeholder="如：王大厨的私家厨房" required maxlength="24" />
+          </div>
+          <label class="checkbox-row">
+            <input id="newKitchenAi" type="checkbox" checked />
+            <span>允许该厨房使用 DeepSeek AI 查菜谱</span>
+          </label>
+          <button id="createKitchenBtn" type="submit" class="btn-primary">创建并复制专属链接</button>
+        </form>
       </div>
     </div>
   </div>
@@ -1623,6 +1734,7 @@
   <script>
     (function () {
       const cfg = Object.assign({
+        DEFAULT_KITCHEN_ID: 'tan',
         KITCHEN_NAME: '谭大厨的私家厨房',
         KITCHEN_SUBTITLE: '私房菜单 · 今日想吃什么',
         SUPABASE_URL: '',
@@ -1633,20 +1745,35 @@
         DEFAULT_ORDERER: '食客'
       }, window.KITCHEN_CONFIG || {});
 
+      const DEFAULT_KITCHEN_ID = String(cfg.DEFAULT_KITCHEN_ID || 'tan').trim().toLowerCase();
+      const rawUrlKitchen = new URLSearchParams(window.location.search).get('k');
+      const KITCHEN_ID = (rawUrlKitchen || DEFAULT_KITCHEN_ID).trim().toLowerCase();
+      const IS_OWNER_KITCHEN = KITCHEN_ID === DEFAULT_KITCHEN_ID;
+
       const KEYS = {
-        cacheDishes: 'tk_cache_dishes_v2',
-        cacheOrders: 'tk_cache_orders_v2',
-        localDishes: 'tk_local_dishes_v2',
-        localOrders: 'tk_local_orders_v2',
-        cart: 'tk_cart_v2',
+        cacheKitchen: `tk_${KITCHEN_ID}_kitchen_v3`,
+        cacheDishes: `tk_${KITCHEN_ID}_dishes_v3`,
+        cacheOrders: `tk_${KITCHEN_ID}_orders_v3`,
+        localDishes: `tk_${KITCHEN_ID}_local_dishes_v3`,
+        localOrders: `tk_${KITCHEN_ID}_local_orders_v3`,
+        cart: `tk_${KITCHEN_ID}_cart_v3`,
         orderer: 'tk_orderer_v2',
         deviceId: 'tk_device_id_v2',
-        chefToken: 'tk_chef_unlocked_v2'
+        chefToken: `tk_${KITCHEN_ID}_chef_v3`
       };
 
       const state = {
         mode: 'local',
         sb: null,
+        multiKitchenReady: true,
+        kitchen: {
+          id: KITCHEN_ID,
+          name: IS_OWNER_KITCHEN ? cfg.KITCHEN_NAME : '私家厨房',
+          subtitle: cfg.KITCHEN_SUBTITLE,
+          chef_passcode: IS_OWNER_KITCHEN ? String(cfg.CHEF_PASSCODE || '') : '',
+          ai_enabled: true
+        },
+        allKitchens: [],
         isChef: false,
         loading: true,
         activeTab: 'menu',
@@ -1896,8 +2023,11 @@
         if (state.mode !== 'cloud' || !cfg.SUPABASE_URL) {
           throw new Error('请先配置好 Supabase 云端服务后再使用 AI 查菜谱');
         }
+        if (state.kitchen.ai_enabled === false) {
+          throw new Error('当前厨房未开启 AI 查菜谱');
+        }
         const url = `${cfg.SUPABASE_URL.replace(/\/+$/, '')}/functions/v1/generate-recipe`;
-        const passcode = localStorage.getItem(KEYS.chefToken) || String(cfg.CHEF_PASSCODE || '').trim();
+        const passcode = localStorage.getItem(KEYS.chefToken) || String(state.kitchen.chef_passcode || cfg.CHEF_PASSCODE || '').trim();
         const res = await fetch(url, {
           method: 'POST',
           headers: {
@@ -1907,6 +2037,7 @@
           },
           body: JSON.stringify({
             dishName,
+            kitchenId: KITCHEN_ID,
             passcode,
             categories: cfg.CATEGORIES
           })
@@ -1922,11 +2053,36 @@
         return data.recipe;
       }
 
+      function getKitchenUrl(id) {
+        const base = window.location.origin && window.location.origin !== 'null'
+          ? (window.location.origin + window.location.pathname)
+          : 'https://jinquanaccount.github.io/tan-kitchen/';
+        return id === DEFAULT_KITCHEN_ID ? base : `${base}?k=${encodeURIComponent(id)}`;
+      }
+
+      function applyKitchenBranding() {
+        const kName = state.kitchen.name || cfg.KITCHEN_NAME;
+        const kSub = state.kitchen.subtitle || cfg.KITCHEN_SUBTITLE;
+        document.title = kName;
+        $('kitchenName').textContent = kName;
+        $('kitchenSub').textContent = kSub;
+        $('gateTitle').textContent = kName;
+        $('successTitle').textContent = `已提交给${kName}`;
+        $('aiRecipeBtn').style.display = state.kitchen.ai_enabled === false ? 'none' : 'inline-flex';
+      }
+
       // Role Management (Guest default, Chef unlocked by passcode)
+      function getExpectedChefPasscode() {
+        const kPass = String(state.kitchen.chef_passcode || '').trim();
+        if (kPass) return kPass;
+        return IS_OWNER_KITCHEN ? String(cfg.CHEF_PASSCODE || '').trim() : '';
+      }
+
       function applyChefUI() {
         $('bottomNav').classList.toggle('chef-mode', state.isChef);
         $('chefModeBtn').classList.toggle('active', state.isChef);
         $('chefModeLabel').textContent = state.isChef ? '大厨中 · 退出' : '大厨模式';
+        $('openKitchensMgrBtn').style.display = (state.isChef && IS_OWNER_KITCHEN && state.mode === 'cloud') ? 'inline-block' : 'none';
         if (!state.isChef && state.activeTab === 'add') {
           switchTab('menu');
         }
@@ -1934,9 +2090,9 @@
       }
 
       function initChefRole() {
-        const expected = String(cfg.CHEF_PASSCODE || '').trim();
+        const expected = getExpectedChefPasscode();
         if (!expected) {
-          state.isChef = true;
+          state.isChef = IS_OWNER_KITCHEN && !String(cfg.CHEF_PASSCODE || '').trim();
         } else {
           state.isChef = localStorage.getItem(KEYS.chefToken) === expected;
         }
@@ -1950,7 +2106,10 @@
           state.sb = window.supabase.createClient(cfg.SUPABASE_URL.trim(), cfg.SUPABASE_ANON_KEY.trim());
           state.mode = 'cloud';
           $('syncDot').className = 'sync-dot';
-          // Instant render from cache before cloud finishes
+          const cachedKitchen = loadJSON(KEYS.cacheKitchen, null);
+          if (cachedKitchen && cachedKitchen.id === KITCHEN_ID) {
+            state.kitchen = Object.assign({}, state.kitchen, cachedKitchen);
+          }
           const cachedDishes = loadJSON(KEYS.cacheDishes, null);
           const cachedOrders = loadJSON(KEYS.cacheOrders, null);
           if (Array.isArray(cachedDishes)) {
@@ -1963,16 +2122,44 @@
           state.mode = 'local';
           $('syncDot').className = 'sync-dot local';
         }
+        applyKitchenBranding();
       }
 
       async function fetchAllData(silent = false) {
         if (state.mode === 'cloud') {
           $('syncDot').classList.add('syncing');
           try {
-            const [dRes, oRes] = await Promise.all([
-              state.sb.from('dishes').select('*').order('created_at', { ascending: false }),
-              state.sb.from('orders').select('*').order('created_at', { ascending: false })
-            ]);
+            // 1. Load kitchen metadata (supports multi-kitchen if SQL migrated)
+            const kRes = await state.sb.from('kitchens').select('*').eq('id', KITCHEN_ID).maybeSingle();
+            if (kRes.error) {
+              // If kitchens table does not exist yet, gracefully fall back to single-kitchen mode for default kitchen
+              if (!IS_OWNER_KITCHEN) {
+                throw new Error('尚未执行多厨房升级 SQL 脚本');
+              }
+              state.multiKitchenReady = false;
+            } else {
+              state.multiKitchenReady = true;
+              if (kRes.data) {
+                state.kitchen = kRes.data;
+                saveJSON(KEYS.cacheKitchen, kRes.data);
+                applyKitchenBranding();
+                initChefRole();
+              } else if (!IS_OWNER_KITCHEN) {
+                $('kitchenNotFoundDesc').textContent = `代号「${KITCHEN_ID}」对应的厨房不存在，请联系管理员确认链接。`;
+                $('kitchenNotFound').classList.add('open');
+                state.loading = false;
+                return;
+              }
+            }
+
+            // 2. Load dishes & orders scoped to KITCHEN_ID
+            let dQuery = state.sb.from('dishes').select('*').order('created_at', { ascending: false });
+            let oQuery = state.sb.from('orders').select('*').order('created_at', { ascending: false });
+            if (state.multiKitchenReady) {
+              dQuery = dQuery.eq('kitchen_id', KITCHEN_ID);
+              oQuery = oQuery.eq('kitchen_id', KITCHEN_ID);
+            }
+            const [dRes, oRes] = await Promise.all([dQuery, oQuery]);
             if (dRes.error) throw dRes.error;
             if (oRes.error) throw oRes.error;
             state.dishes = dRes.data || [];
@@ -2002,7 +2189,7 @@
           return state.keepExistingImageUrl || '';
         }
         if (state.mode === 'local') return state.pendingImageDataUrl;
-        const fileName = `dishes/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+        const fileName = `dishes/${KITCHEN_ID}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
         const { error } = await state.sb.storage
           .from('dish-images')
           .upload(fileName, state.pendingImageBlob, { contentType: 'image/jpeg', upsert: false });
@@ -2028,9 +2215,12 @@
             if (error) throw error;
             state.dishes = state.dishes.map(d => d.id === data.id ? data : d);
           } else {
+            const row = state.multiKitchenReady
+              ? { ...payload, image_url, kitchen_id: KITCHEN_ID }
+              : { ...payload, image_url };
             const { data, error } = await state.sb
               .from('dishes')
-              .insert([{ ...payload, image_url }])
+              .insert([row])
               .select()
               .single();
             if (error) throw error;
@@ -2066,7 +2256,8 @@
 
       async function createOrder(payload) {
         if (state.mode === 'cloud') {
-          const { data, error } = await state.sb.from('orders').insert([payload]).select().single();
+          const row = state.multiKitchenReady ? { ...payload, kitchen_id: KITCHEN_ID } : payload;
+          const { data, error } = await state.sb.from('orders').insert([row]).select().single();
           if (error) throw error;
           state.orders.unshift(data);
           saveJSON(KEYS.cacheOrders, state.orders);
@@ -2438,7 +2629,7 @@
           const diners = formatDinersText(r.diners);
           return `- ${r.name}${taste} ×${r.qty}${diners ? ` [${diners}]` : ''}`;
         }).join('\n');
-        return `【${cfg.KITCHEN_NAME} · 待做汇总】\n${lines}`;
+        return `【${state.kitchen.name} · 待做汇总】\n${lines}`;
       }
 
       function renderOrderCard(o, displayOrderer) {
@@ -2614,7 +2805,7 @@
       function buildShareText(order, displayOrderer) {
         const who = displayOrderer || cleanOrdererLabel(order.orderer);
         const lines = (order.items || []).map(it => `- ${it.name} ×${it.qty}`).join('\n');
-        let text = `【${cfg.KITCHEN_NAME}】${who ? `（${who}）` : ''}\n${lines}`;
+        let text = `【${state.kitchen.name}】${who ? `（${who}）` : ''}\n${lines}`;
         if (order.remark) text += `\n口味：${order.remark}`;
         return text;
       }
@@ -2827,15 +3018,55 @@
         $('gateInput').onkeydown = (e) => { if (e.key === 'Enter') verify(); };
       }
 
+      // Owner Multi-Kitchen Manager
+      async function openKitchensManager() {
+        if (!IS_OWNER_KITCHEN || !state.isChef || state.mode !== 'cloud') return;
+        $('kitchensModal').classList.add('open');
+        $('kitchensList').innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:10px 0;">加载分店列表...</div>';
+        try {
+          const { data, error } = await state.sb.from('kitchens').select('*').order('created_at', { ascending: true });
+          if (error) throw error;
+          state.allKitchens = data || [];
+          renderKitchensList();
+        } catch (err) {
+          $('kitchensList').innerHTML = `<div style="font-size:13px;color:var(--danger);padding:8px 0;">请先在 Supabase 执行 supabase_multi_kitchen.sql 开启多厨房功能（${escapeHtml(err.message || err)}）</div>`;
+        }
+      }
+
+      function renderKitchensList() {
+        if (state.allKitchens.length === 0) {
+          $('kitchensList').innerHTML = '<div style="font-size:13px;color:var(--text-muted);">暂无厨房记录</div>';
+          return;
+        }
+        $('kitchensList').innerHTML = state.allKitchens.map(k => {
+          const isDef = k.id === DEFAULT_KITCHEN_ID;
+          return `
+            <div class="kitchen-row" data-kid="${escapeHtml(k.id)}">
+              <div class="kitchen-meta">
+                <div class="kitchen-row-name">${escapeHtml(k.name)} ${isDef ? '<span class="dish-tag">默认</span>' : ''}</div>
+                <div class="kitchen-row-sub">代号: ${escapeHtml(k.id)} · 口令: ${escapeHtml(k.chef_passcode)} · AI: ${k.ai_enabled === false ? '关' : '开'}</div>
+              </div>
+              <div class="kitchen-ops">
+                <button type="button" class="link-op" data-k-act="copy">复制链接</button>
+                <button type="button" class="link-op" data-k-act="toggle-ai">${k.ai_enabled === false ? '开AI' : '关AI'}</button>
+                ${!isDef ? '<button type="button" class="link-op danger" data-k-act="del">删</button>' : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function bindEvents() {
-        document.title = cfg.KITCHEN_NAME;
-        $('kitchenName').textContent = cfg.KITCHEN_NAME;
-        $('kitchenSub').textContent = cfg.KITCHEN_SUBTITLE;
+        applyKitchenBranding();
+
+        $('backDefaultKitchenBtn').onclick = () => {
+          window.location.href = getKitchenUrl(DEFAULT_KITCHEN_ID);
+        };
 
         // Chef Mode Toggle
         $('chefModeBtn').onclick = () => {
           if (state.isChef) {
-            if (!String(cfg.CHEF_PASSCODE || '').trim()) {
+            if (!getExpectedChefPasscode()) {
               showToast('未设置大厨口令');
               return;
             }
@@ -2851,8 +3082,8 @@
 
         const verifyChef = () => {
           const input = $('chefPassInput').value.trim();
-          const expected = String(cfg.CHEF_PASSCODE || '').trim();
-          if (input === expected) {
+          const expected = getExpectedChefPasscode();
+          if (expected && input === expected) {
             localStorage.setItem(KEYS.chefToken, expected);
             state.isChef = true;
             $('chefAuthModal').classList.remove('open');
@@ -2867,6 +3098,91 @@
         $('chefAuthConfirm').onclick = verifyChef;
         $('chefPassInput').onkeydown = (e) => { if (e.key === 'Enter') verifyChef(); };
         $('chefAuthCancel').onclick = () => $('chefAuthModal').classList.remove('open');
+
+        // Owner Kitchens Manager Events
+        $('openKitchensMgrBtn').onclick = openKitchensManager;
+        $('closeKitchensBtn').onclick = () => $('kitchensModal').classList.remove('open');
+
+        $('kitchensList').addEventListener('click', async (e) => {
+          const row = e.target.closest('[data-kid]');
+          const btn = e.target.closest('[data-k-act]');
+          if (!row || !btn) return;
+          const kid = row.dataset.kid;
+          const act = btn.dataset.kAct;
+          const target = state.allKitchens.find(x => x.id === kid);
+          if (!target) return;
+
+          if (act === 'copy') {
+            copyText(getKitchenUrl(kid));
+          } else if (act === 'toggle-ai') {
+            const nextAi = target.ai_enabled === false;
+            try {
+              const { error } = await state.sb.from('kitchens').update({ ai_enabled: nextAi }).eq('id', kid);
+              if (error) throw error;
+              target.ai_enabled = nextAi;
+              if (kid === KITCHEN_ID) {
+                state.kitchen.ai_enabled = nextAi;
+                applyKitchenBranding();
+              }
+              renderKitchensList();
+              showToast(`已${nextAi ? '开启' : '关闭'}「${target.name}」的 AI 查菜谱`);
+            } catch (err) {
+              showToast('操作失败：' + (err.message || err));
+            }
+          } else if (act === 'del' && kid !== DEFAULT_KITCHEN_ID) {
+            if (!confirm(`确定删除厨房「${target.name}」？该厨房下的菜品和订单也会一并清除。`)) return;
+            try {
+              await state.sb.from('dishes').delete().eq('kitchen_id', kid);
+              await state.sb.from('orders').delete().eq('kitchen_id', kid);
+              const { error } = await state.sb.from('kitchens').delete().eq('id', kid);
+              if (error) throw error;
+              state.allKitchens = state.allKitchens.filter(x => x.id !== kid);
+              renderKitchensList();
+              showToast(`已删除「${target.name}」`);
+            } catch (err) {
+              showToast('删除失败：' + (err.message || err));
+            }
+          }
+        });
+
+        $('createKitchenForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const id = $('newKitchenId').value.trim().toLowerCase();
+          const name = $('newKitchenName').value.trim();
+          const chef_passcode = $('newKitchenPass').value.trim();
+          const ai_enabled = $('newKitchenAi').checked;
+          if (!/^[a-z0-9_-]{2,24}$/.test(id)) {
+            showToast('代号请用 2～24 位小写字母、数字或短横线');
+            return;
+          }
+          if (!name || !chef_passcode) {
+            showToast('请填全厨房名称和大厨口令');
+            return;
+          }
+          const btn = $('createKitchenBtn');
+          btn.disabled = true;
+          btn.textContent = '创建中...';
+          try {
+            const { data, error } = await state.sb
+              .from('kitchens')
+              .insert([{ id, name, subtitle: cfg.KITCHEN_SUBTITLE, chef_passcode, ai_enabled }])
+              .select()
+              .single();
+            if (error) throw error;
+            state.allKitchens.push(data);
+            renderKitchensList();
+            $('createKitchenForm').reset();
+            $('newKitchenAi').checked = true;
+            const link = getKitchenUrl(id);
+            await copyText(link);
+            showToast(`「${name}」已创建，专属链接已复制`);
+          } catch (err) {
+            showToast('创建失败：' + (err.message || err));
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '创建并复制专属链接';
+          }
+        });
 
         // Safe Delete Dialog
         $('deleteCancelBtn').onclick = () => {
@@ -3272,7 +3588,7 @@
         });
 
         // Close backdrops on outside tap
-        ['detailModal', 'cartModal', 'successModal', 'chefAuthModal', 'deleteConfirmModal'].forEach(id => {
+        ['detailModal', 'cartModal', 'successModal', 'chefAuthModal', 'deleteConfirmModal', 'kitchensModal'].forEach(id => {
           $(id).addEventListener('click', (e) => {
             if (e.target === $(id)) $(id).classList.remove('open');
           });
