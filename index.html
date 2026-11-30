@@ -1418,6 +1418,31 @@
       height: 16px;
       accent-color: var(--primary);
     }
+
+    /* Standalone Recipe-Only Share Page (?share=dishId) */
+    .share-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      padding: 20px 16px calc(32px + var(--safe-bottom));
+      box-shadow: 0 0 36px rgba(31, 29, 26, 0.06);
+    }
+
+    .share-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .share-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -1448,7 +1473,10 @@
     </div>
   </div>
 
-  <div class="app-shell">
+  <!-- Standalone Pure Recipe Share View (hides menu, orders & chef entry) -->
+  <div id="shareRecipeView" class="share-shell" style="display:none;"></div>
+
+  <div id="appShell" class="app-shell">
     <!-- Minimal Sticky Header -->
     <header class="header">
       <div class="header-top">
@@ -1769,7 +1797,7 @@
       const DEFAULT_KITCHEN_ID = String(cfg.DEFAULT_KITCHEN_ID || 'tan').trim().toLowerCase();
       const urlParams = new URLSearchParams(window.location.search);
       const rawUrlKitchen = urlParams.get('k');
-      const SHARED_DISH_ID = (urlParams.get('dish') || '').trim();
+      const SHARE_ONLY_ID = (urlParams.get('share') || urlParams.get('dish') || '').trim();
       const KITCHEN_ID = (rawUrlKitchen || DEFAULT_KITCHEN_ID).trim().toLowerCase();
       const IS_OWNER_KITCHEN = KITCHEN_ID === DEFAULT_KITCHEN_ID;
 
@@ -2093,10 +2121,10 @@
       }
 
       function getDishShareUrl(dish) {
-        const kId = (dish.kitchen_id || KITCHEN_ID || DEFAULT_KITCHEN_ID).toLowerCase();
-        const kUrl = getKitchenUrl(kId);
-        const sep = kUrl.includes('?') ? '&' : '?';
-        return `${kUrl}${sep}dish=${encodeURIComponent(dish.id)}`;
+        const base = window.location.origin && window.location.origin !== 'null'
+          ? (window.location.origin + window.location.pathname)
+          : 'https://jinquanaccount.github.io/tan-kitchen/';
+        return `${base}?share=${encodeURIComponent(dish.id)}`;
       }
 
       function rememberMyChefKitchen(id, name, passcode) {
@@ -2155,6 +2183,7 @@
         if (hasCreds && window.supabase && typeof window.supabase.createClient === 'function') {
           state.sb = window.supabase.createClient(cfg.SUPABASE_URL.trim(), cfg.SUPABASE_ANON_KEY.trim());
           state.mode = 'cloud';
+          if (SHARE_ONLY_ID) return;
           $('syncDot').className = 'sync-dot';
           const cachedKitchen = loadJSON(KEYS.cacheKitchen, null);
           if (cachedKitchen && cachedKitchen.id === KITCHEN_ID) {
@@ -2170,6 +2199,7 @@
           }
         } else {
           state.mode = 'local';
+          if (SHARE_ONLY_ID) return;
           $('syncDot').className = 'sync-dot local';
         }
         applyKitchenBranding();
@@ -2219,10 +2249,6 @@
             state.loading = false;
             renderAll();
             if (!silent) showToast('已同步最新数据');
-            if (SHARED_DISH_ID && !state.sharedDishHandled) {
-              state.sharedDishHandled = true;
-              openSharedDishFromUrl(SHARED_DISH_ID);
-            }
           } catch (err) {
             state.loading = false;
             renderAll();
@@ -2879,23 +2905,87 @@
         }
       }
 
-      async function openSharedDishFromUrl(dishId) {
-        let dish = state.dishes.find(d => d.id === dishId);
-        if (!dish && state.mode === 'cloud') {
-          try {
-            const { data } = await state.sb.from('dishes').select('*').eq('id', dishId).maybeSingle();
-            if (data) dish = data;
-          } catch {}
+      async function bootShareOnlyView(dishId) {
+        document.title = '菜谱分享';
+        $('appShell').style.display = 'none';
+        const view = $('shareRecipeView');
+        view.style.display = 'block';
+        view.innerHTML = `
+          <div class="share-header">
+            <img src="./icon.svg" alt="icon" style="width:32px;height:32px;border-radius:9px;" />
+            <div>
+              <div style="font-size:15px;font-weight:700;">菜谱分享</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">正在加载菜谱...</div>
+            </div>
+          </div>
+          <div class="share-card">
+            <div class="skel" style="width:100%;height:190px;margin-bottom:14px;"></div>
+            <div class="skel" style="width:48%;height:22px;margin-bottom:10px;"></div>
+            <div class="skel" style="width:92%;height:14px;margin-bottom:8px;"></div>
+            <div class="skel" style="width:80%;height:14px;"></div>
+          </div>
+        `;
+
+        if (state.mode !== 'cloud') {
+          view.innerHTML = '<div class="empty-state"><div class="empty-title">请先配置云端服务</div></div>';
+          return;
         }
-        if (dish) {
-          openDishDetail(dish, true);
-          // Remove dish param from URL so refreshing won't repeatedly pop up the sheet
-          try {
-            const cleanUrl = getKitchenUrl(KITCHEN_ID);
-            window.history.replaceState({}, '', cleanUrl);
-          } catch {}
-        } else {
-          showToast('分享的菜谱不存在或已被删除');
+
+        try {
+          const { data: d, error } = await state.sb.from('dishes').select('*').eq('id', dishId).maybeSingle();
+          if (error) throw error;
+          if (!d) {
+            view.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-title">该菜谱不存在或已被删除</div>
+                <div class="empty-sub">请联系分享给你的朋友确认链接</div>
+              </div>`;
+            return;
+          }
+
+          document.title = `${d.name} · 菜谱`;
+          const cover = d.image_url
+            ? `<img id="shareCoverImg" class="detail-cover" src="${escapeHtml(d.image_url)}" alt="${escapeHtml(d.name)}" />`
+            : '';
+
+          view.innerHTML = `
+            <div class="share-header">
+              <img src="./icon.svg" alt="icon" style="width:32px;height:32px;border-radius:9px;" />
+              <div>
+                <div style="font-size:14.5px;font-weight:700;">私房菜谱</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">配料与做法</div>
+              </div>
+            </div>
+            <div class="share-card">
+              ${cover}
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <h1 style="margin:0;font-size:20px;line-height:1.3;">${escapeHtml(d.name)}</h1>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span class="dish-cat-label" style="background:var(--surface-muted);padding:2px 8px;border-radius:6px;">${escapeHtml(d.category)}</span>
+                  ${d.tag ? `<span class="dish-tag">${escapeHtml(d.tag)}</span>` : ''}
+                </div>
+              </div>
+              ${renderRecipeDetailHtml(d.recipe)}
+              <div style="display:flex;gap:8px;margin-top:4px;">
+                <button id="shareImportBtn" class="btn-primary" type="button" style="flex:1;">收到我的厨房</button>
+                <button id="shareCopyTextBtn" class="btn-ghost" type="button" style="padding:11px 14px;">复制文字</button>
+              </div>
+            </div>
+          `;
+
+          if ($('shareCoverImg')) {
+            $('shareCoverImg').onclick = () => {
+              $('lightboxImg').src = d.image_url;
+              $('lightbox').classList.add('open');
+            };
+          }
+          $('shareImportBtn').onclick = () => openImportDishDialog(d);
+          $('shareCopyTextBtn').onclick = () => {
+            const plain = `【${d.name}】\n${d.recipe || '暂未填写详细做法'}`;
+            copyText(plain);
+          };
+        } catch (err) {
+          view.innerHTML = `<div class="empty-state"><div class="empty-title">加载失败</div><div class="empty-sub">${escapeHtml(err.message || '请检查网络后刷新')}</div></div>`;
         }
       }
 
@@ -2980,7 +3070,7 @@
 
         $('detailShare').onclick = () => {
           const shareUrl = getDishShareUrl(d);
-          const msg = `【${state.kitchen.name} · 分享菜谱】${d.name}\n点开查看完整配料与做法（可一键收到自己的厨房）：\n${shareUrl}`;
+          const msg = `【分享菜谱】${d.name}\n点开查看配料与做法（可一键收到自己的厨房）：\n${shareUrl}`;
           copyText(msg);
         };
 
@@ -3176,7 +3266,7 @@
       }
 
       function bindEvents() {
-        applyKitchenBranding();
+        if (!SHARE_ONLY_ID) applyKitchenBranding();
 
         $('backDefaultKitchenBtn').onclick = () => {
           window.location.href = getKitchenUrl(DEFAULT_KITCHEN_ID);
@@ -3770,7 +3860,7 @@
             $('importDishModal').classList.remove('open');
             $('detailModal').classList.remove('open');
             state.pendingImportDish = null;
-            if (targetId === KITCHEN_ID) {
+            if (!SHARE_ONLY_ID && targetId === KITCHEN_ID) {
               await fetchAllData(true);
             }
             showToast(`已收到「${k.name}」`);
@@ -3791,19 +3881,25 @@
 
         // Auto silent sync when returning to the app on phone
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && state.mode === 'cloud') {
+          if (!SHARE_ONLY_ID && document.visibilityState === 'visible' && state.mode === 'cloud') {
             fetchAllData(true);
           }
         });
       }
 
       // Bootstrap
-      state.cart = loadJSON(KEYS.cart, {});
-      initFullSiteGate();
-      initBackend();
-      initChefRole();
-      bindEvents();
-      fetchAllData(true);
+      if (SHARE_ONLY_ID) {
+        initBackend();
+        bindEvents();
+        bootShareOnlyView(SHARE_ONLY_ID);
+      } else {
+        state.cart = loadJSON(KEYS.cart, {});
+        initFullSiteGate();
+        initBackend();
+        initChefRole();
+        bindEvents();
+        fetchAllData(true);
+      }
     })();
   </script>
 </body>
