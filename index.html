@@ -6,28 +6,29 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="谭大厨厨房" />
-  <meta name="theme-color" content="#FFF9F2" />
+  <meta name="theme-color" content="#FAF8F5" />
   <title>谭大厨的私家厨房</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <style>
     :root {
-      --bg: #FFF9F2;
+      --bg: #FAF8F5;
       --surface: #FFFFFF;
-      --surface-soft: #FFF3E6;
-      --primary: #E26D3D;
-      --primary-dark: #C9582B;
-      --primary-soft: #FFEBE0;
-      --accent: #3D8B5B;
-      --accent-soft: #E8F5ED;
-      --text: #2F241D;
-      --text-sub: #7E6B5E;
-      --text-muted: #A9988C;
-      --border: #F2E4D7;
-      --danger: #D94B4B;
-      --shadow: 0 8px 24px rgba(168, 102, 56, 0.09);
-      --radius: 18px;
+      --surface-muted: #F4EFE9;
+      --primary: #D85D32;
+      --primary-soft: #FDEEE8;
+      --accent: #2E7D52;
+      --accent-soft: #E9F5EE;
+      --text: #1F1D1A;
+      --text-sub: #6E675F;
+      --text-muted: #A39B91;
+      --border: #EAE3DA;
+      --danger: #C93B3B;
+      --danger-soft: #FDF0F0;
+      --shadow-sm: 0 2px 10px rgba(31, 29, 26, 0.04);
+      --shadow-md: 0 8px 24px rgba(31, 29, 26, 0.08);
+      --radius: 16px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -39,11 +40,16 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: #F4EBE1;
+      background: #EFECE6;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       line-height: 1.5;
       min-height: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
     }
 
     .app-shell {
@@ -52,8 +58,8 @@
       margin: 0 auto;
       background: var(--bg);
       position: relative;
-      padding-bottom: calc(90px + var(--safe-bottom));
-      box-shadow: 0 0 40px rgba(90, 56, 30, 0.08);
+      padding-bottom: calc(96px + var(--safe-bottom));
+      box-shadow: 0 0 36px rgba(31, 29, 26, 0.06);
     }
 
     /* Header */
@@ -61,11 +67,11 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 249, 242, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 16px 18px 12px;
-      border-bottom: 1px solid rgba(242, 228, 215, 0.7);
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
     }
 
     .header-top {
@@ -83,145 +89,184 @@
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(226, 109, 61, 0.25);
     }
 
     .brand-title {
-      font-size: 19px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 700;
       color: var(--text);
       margin: 0;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .brand-sub {
-      font-size: 12px;
-      color: var(--text-sub);
+      font-size: 11.5px;
+      color: var(--text-muted);
       margin: 1px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    .mode-pill {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
+    .sync-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .sync-dot.local { background: #D49A3A; }
+    .sync-dot.syncing { opacity: 0.4; }
+
+    .chef-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      padding: 6px 11px;
       border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      cursor: pointer;
+      transition: all 0.16s;
     }
-    .mode-pill.cloud {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .mode-pill.local {
-      background: #FFF1D6;
-      color: #B4690E;
+    .chef-switch-btn.active {
+      background: var(--primary-soft);
+      border-color: #F3C4B2;
+      color: var(--primary);
     }
 
-    /* Search & Categories */
+    /* Search */
     .search-wrap {
-      margin-top: 12px;
+      margin-top: 10px;
       position: relative;
     }
 
     .search-input {
       width: 100%;
-      padding: 10px 14px 10px 38px;
-      border-radius: 14px;
+      padding: 9px 32px 9px 34px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text);
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.16s;
     }
-    .search-input:focus {
-      border-color: var(--primary);
-    }
+    .search-input:focus { border-color: var(--primary); }
+    .search-input::placeholder { color: var(--text-muted); }
+
     .search-icon {
       position: absolute;
-      left: 12px;
+      left: 11px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
-      font-size: 15px;
+      display: flex;
       pointer-events: none;
     }
 
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+    }
+    .search-clear.show { display: flex; }
+
+    /* Category Pills */
     .cat-bar {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
-      padding: 12px 18px 4px;
+      padding: 10px 16px 6px;
       scrollbar-width: none;
     }
     .cat-bar::-webkit-scrollbar { display: none; }
 
     .cat-chip {
-      border: none;
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-sub);
-      padding: 7px 14px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      border: 1px solid var(--border);
-      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s;
+    }
+    .cat-chip .cat-count {
+      font-size: 11px;
+      opacity: 0.7;
+      font-weight: 500;
     }
     .cat-chip.active {
-      background: var(--primary);
+      background: var(--text);
       color: #FFF;
-      border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(226, 109, 61, 0.28);
+      border-color: var(--text);
     }
+    .cat-chip.active .cat-count { opacity: 0.85; }
 
-    /* Page Sections */
+    /* Pages */
     .page {
       display: none;
-      padding: 12px 16px 24px;
+      padding: 10px 16px 24px;
     }
-    .page.active {
-      display: block;
-    }
+    .page.active { display: block; }
 
-    /* Dish Cards */
+    /* Dish List */
     .dish-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 11px;
     }
 
     .dish-card {
       display: flex;
-      gap: 13px;
+      gap: 12px;
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 12px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(242, 228, 215, 0.65);
+      padding: 11px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
       align-items: stretch;
-      transition: transform 0.15s;
+      transition: border-color 0.16s, box-shadow 0.16s, transform 0.12s;
     }
-    .dish-card:active {
-      transform: scale(0.99);
+    .dish-card.in-cart {
+      border-color: var(--primary);
+      box-shadow: 0 4px 16px rgba(216, 93, 50, 0.12);
     }
 
     .dish-thumb-wrap {
-      width: 102px;
-      height: 102px;
-      border-radius: 14px;
+      width: 96px;
+      height: 96px;
+      border-radius: 12px;
       overflow: hidden;
       flex-shrink: 0;
-      background: var(--surface-soft);
+      background: var(--surface-muted);
       position: relative;
       cursor: pointer;
     }
@@ -237,12 +282,10 @@
       width: 100%;
       height: 100%;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #FFF0E3 0%, #FFE2CC 100%);
-      color: var(--primary);
-      font-size: 32px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
     }
 
     .dish-info {
@@ -253,26 +296,30 @@
       justify-content: space-between;
     }
 
+    .dish-head {
+      cursor: pointer;
+    }
+
     .dish-title-row {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      cursor: pointer;
     }
 
     .dish-name {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--text);
       margin: 0;
+      line-height: 1.3;
     }
 
     .dish-tag {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 1px 6px;
+      border-radius: 5px;
       background: var(--primary-soft);
       color: var(--primary);
     }
@@ -280,12 +327,12 @@
     .dish-desc {
       font-size: 12.5px;
       color: var(--text-sub);
-      margin: 4px 0 8px;
+      margin: 5px 0 8px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      cursor: pointer;
+      line-height: 1.45;
     }
 
     .dish-bottom {
@@ -296,16 +343,13 @@
     }
 
     .dish-cat-label {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
-      background: #FAF4EE;
-      padding: 2px 8px;
-      border-radius: 6px;
     }
 
     /* Stepper */
     .stepper {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
     }
@@ -315,34 +359,31 @@
       height: 28px;
       border-radius: 50%;
       border: none;
-      font-size: 18px;
-      line-height: 1;
-      font-weight: 700;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.12s;
+      transition: transform 0.1s;
     }
-    .step-btn:active { transform: scale(0.9); }
+    .step-btn:active { transform: scale(0.88); }
 
     .step-btn.plus {
       background: var(--primary);
       color: #FFF;
-      box-shadow: 0 3px 8px rgba(226, 109, 61, 0.3);
     }
 
     .step-btn.minus {
-      background: var(--surface-soft);
-      color: var(--primary);
-      border: 1px solid #F3CDB8;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
 
     .step-qty {
-      min-width: 18px;
+      min-width: 16px;
       text-align: center;
       font-size: 14px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Floating Cart Bar */
@@ -350,22 +391,25 @@
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
-      bottom: calc(74px + var(--safe-bottom));
+      bottom: calc(70px + var(--safe-bottom));
       width: calc(100% - 32px);
       max-width: 448px;
-      background: #2F241D;
+      background: var(--text);
       color: #FFF;
       border-radius: 999px;
-      padding: 8px 10px 8px 18px;
+      padding: 7px 8px 7px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 10px 28px rgba(47, 36, 29, 0.28);
+      box-shadow: 0 10px 28px rgba(31, 29, 26, 0.24);
       z-index: 30;
-      transition: all 0.2s;
     }
-    .cart-bar.hidden {
-      display: none;
+    .cart-bar.hidden { display: none; }
+    .cart-bar.bump { animation: bump 0.22s ease; }
+    @keyframes bump {
+      0% { transform: translateX(-50%) scale(1); }
+      45% { transform: translateX(-50%) scale(1.03); }
+      100% { transform: translateX(-50%) scale(1); }
     }
 
     .cart-summary {
@@ -374,201 +418,230 @@
       gap: 10px;
       cursor: pointer;
       flex: 1;
+      min-width: 0;
     }
 
     .cart-badge {
       background: var(--primary);
       color: #FFF;
-      min-width: 26px;
-      height: 26px;
+      min-width: 24px;
+      height: 24px;
       padding: 0 7px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      display: flex;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
     .cart-text {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .cart-go-btn {
       border: none;
       background: var(--primary);
       color: #FFF;
-      padding: 9px 18px;
+      padding: 8px 18px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
-    /* Form Card (Add/Edit Dish) */
+    /* Form Card (Chef Add/Edit) */
     .form-card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(242, 228, 215, 0.7);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
     }
 
     .section-title {
-      font-size: 17px;
-      font-weight: 800;
+      font-size: 16px;
+      font-weight: 700;
       margin: 0 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .field {
-      margin-bottom: 15px;
+    .quick-top-grid {
+      display: grid;
+      grid-template-columns: 104px 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 14px;
     }
 
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .field input[type="text"],
-    .field textarea {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #FFFDFB;
-      font-size: 14.5px;
-      color: var(--text);
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .field input:focus,
-    .field textarea:focus {
-      border-color: var(--primary);
-      background: #FFF;
-    }
-    .field textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    .photo-uploader {
-      border: 2px dashed #E9CBB3;
-      border-radius: 16px;
-      background: #FFF9F3;
-      min-height: 165px;
+    .photo-box {
+      width: 104px;
+      height: 104px;
+      border: 1.5px dashed #D8CEC2;
+      border-radius: 14px;
+      background: var(--bg);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      position: relative;
       overflow: hidden;
+      position: relative;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      gap: 4px;
       text-align: center;
-      padding: 16px;
     }
-
-    .photo-uploader img {
+    .photo-box img {
       width: 100%;
-      max-height: 240px;
+      height: 100%;
       object-fit: cover;
-      border-radius: 12px;
       display: block;
     }
+    .photo-remove-x {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(31, 29, 26, 0.72);
+      color: #FFF;
+      font-size: 14px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .photo-remove-x.show { display: flex; }
 
-    .photo-hint {
+    .field { margin-bottom: 13px; }
+    .field:last-of-type { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--text-sub);
-      font-size: 13px;
-      margin-top: 6px;
+      margin-bottom: 6px;
     }
 
-    .photo-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
+    .field input[type="text"],
+    .field input[type="password"],
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.16s, background 0.16s;
+    }
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    .field textarea {
+      min-height: 116px;
+      resize: vertical;
+      line-height: 1.6;
     }
 
     .pill-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .select-pill {
       border: 1px solid var(--border);
-      background: #FFFDFB;
+      background: var(--surface);
       color: var(--text-sub);
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s;
     }
     .select-pill.active {
-      background: var(--primary);
+      background: var(--text);
       color: #FFF;
-      border-color: var(--primary);
+      border-color: var(--text);
     }
 
+    /* Buttons */
     .btn-primary {
       width: 100%;
       border: none;
       background: var(--primary);
       color: #FFF;
-      padding: 13px 16px;
-      border-radius: 14px;
-      font-size: 15.5px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(226, 109, 61, 0.28);
       transition: opacity 0.15s;
     }
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-soft {
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--primary);
+    .btn-dark {
+      border: none;
+      background: var(--text);
+      color: #FFF;
       padding: 8px 14px;
       border-radius: 10px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-soft {
+      border: 1px solid #F3C4B2;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .btn-ghost {
       border: 1px solid var(--border);
-      background: #FFF;
+      background: var(--surface);
       color: var(--text-sub);
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
     .btn-danger {
-      border: 1px solid #F6D0D0;
-      background: #FFF4F4;
+      border: 1px solid #F3C9C9;
+      background: var(--danger-soft);
       color: var(--danger);
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* Order Cards */
+    /* Orders */
     .order-toolbar {
       display: flex;
       align-items: center;
@@ -580,24 +653,25 @@
     .order-card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 15px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(242, 228, 215, 0.7);
-      margin-bottom: 13px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 11px;
     }
 
     .order-head {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
       padding-bottom: 10px;
-      border-bottom: 1px dashed var(--border);
+      border-bottom: 1px solid var(--surface-muted);
     }
 
     .order-meta {
       font-size: 14px;
       font-weight: 700;
+      color: var(--text);
     }
 
     .order-time {
@@ -607,14 +681,14 @@
     }
 
     .status-badge {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
     }
     .status-badge.pending {
-      background: #FFF1E6;
+      background: var(--primary-soft);
       color: var(--primary);
     }
     .status-badge.done {
@@ -624,30 +698,56 @@
 
     .order-items {
       list-style: none;
-      margin: 10px 0;
+      margin: 8px 0;
       padding: 0;
     }
-    .order-items li {
+
+    .order-item-row {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      padding: 5px 0;
+      padding: 6px 0;
       font-size: 14px;
     }
 
+    .order-dish-link {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-align: left;
+    }
+    .order-dish-link.clickable:hover,
+    .order-dish-link.clickable:active {
+      color: var(--primary);
+    }
+    .recipe-cue {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
     .order-remark {
-      background: #FFF9F2;
+      background: var(--bg);
       border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 13px;
+      padding: 8px 10px;
+      font-size: 12.5px;
       color: var(--text-sub);
-      margin: 8px 0 12px;
+      margin: 6px 0 11px;
     }
 
     .order-actions {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       justify-content: flex-end;
+      padding-top: 6px;
     }
 
     /* Bottom Navigation */
@@ -659,12 +759,16 @@
       width: 100%;
       max-width: 480px;
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 6px 8px calc(8px + var(--safe-bottom));
+      grid-template-columns: repeat(2, 1fr);
+      padding: 6px 12px calc(7px + var(--safe-bottom));
       z-index: 40;
+    }
+    .bottom-nav.chef-mode {
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .nav-btn {
@@ -674,25 +778,22 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      padding: 5px 0;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 0;
       cursor: pointer;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       position: relative;
     }
-    .nav-btn .nav-icon {
-      font-size: 20px;
-      line-height: 1.2;
-    }
-    .nav-btn.active {
-      color: var(--primary);
-    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.chef-only { display: none; }
+    .bottom-nav.chef-mode .nav-btn.chef-only { display: flex; }
 
     .nav-dot {
       position: absolute;
-      top: 3px;
-      right: calc(50% - 22px);
+      top: 1px;
+      right: calc(50% - 20px);
       background: var(--primary);
       color: #FFF;
       font-size: 10px;
@@ -701,24 +802,23 @@
       height: 16px;
       padding: 0 4px;
       border-radius: 999px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Modals & Bottom Sheets */
+    /* Modals & Sheets */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(34, 24, 18, 0.5);
+      background: rgba(25, 22, 19, 0.48);
       z-index: 60;
       display: none;
       align-items: flex-end;
       justify-content: center;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.center { align-items: center; padding: 20px; }
 
     .sheet {
       width: 100%;
@@ -726,19 +826,33 @@
       max-height: 88vh;
       overflow-y: auto;
       background: var(--surface);
-      border-radius: 24px 24px 0 0;
-      padding: 18px 18px calc(22px + var(--safe-bottom));
-      animation: slideUp 0.2s ease-out;
+      border-radius: 22px 22px 0 0;
+      padding: 14px 18px calc(22px + var(--safe-bottom));
+      animation: slideUp 0.18s ease-out;
     }
     @keyframes slideUp {
-      from { transform: translateY(30px); opacity: 0.6; }
+      from { transform: translateY(24px); opacity: 0.7; }
       to { transform: translateY(0); opacity: 1; }
     }
 
+    .dialog {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px 20px 18px;
+      box-shadow: var(--shadow-md);
+      animation: fadeScale 0.15s ease-out;
+    }
+    @keyframes fadeScale {
+      from { transform: scale(0.96); opacity: 0.6; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
     .sheet-handle {
-      width: 42px;
+      width: 38px;
       height: 4px;
-      background: #E5D6C8;
+      background: #DFD7CE;
       border-radius: 999px;
       margin: 0 auto 14px;
     }
@@ -747,59 +861,108 @@
       width: 100%;
       max-height: 260px;
       object-fit: cover;
-      border-radius: 16px;
+      border-radius: 14px;
       margin-bottom: 14px;
       display: block;
+      cursor: zoom-in;
     }
 
     .recipe-box {
-      background: #FFF9F2;
-      border-radius: 14px;
+      background: var(--bg);
+      border-radius: 12px;
       padding: 13px 14px;
       font-size: 14px;
       color: var(--text);
       white-space: pre-wrap;
-      line-height: 1.7;
+      line-height: 1.75;
       margin: 12px 0 16px;
       border: 1px solid var(--border);
     }
 
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 46px 20px;
-      color: var(--text-sub);
+    /* Fullscreen Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(15, 14, 13, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      cursor: zoom-out;
     }
-    .empty-state .emoji {
-      font-size: 46px;
-      margin-bottom: 10px;
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 10px;
+      object-fit: contain;
     }
 
-    /* Toast */
+    /* Skeleton & Empty */
+    .skeleton-card {
+      display: flex;
+      gap: 12px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 11px;
+      border: 1px solid var(--border);
+    }
+    .skel {
+      background: linear-gradient(90deg, #F3EEE7 25%, #FAF7F2 50%, #F3EEE7 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 10px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 52px 24px;
+      color: var(--text-sub);
+    }
+    .empty-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .empty-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Toast (bottom centered, never blocks header!) */
     .toast {
       position: fixed;
-      top: 22px;
+      bottom: calc(82px + var(--safe-bottom));
       left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      background: rgba(47, 36, 29, 0.92);
+      transform: translateX(-50%) translateY(8px);
+      background: rgba(31, 29, 26, 0.92);
       color: #FFF;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       z-index: 100;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.22s;
+      transition: all 0.2s;
       max-width: 88vw;
       text-align: center;
+      white-space: nowrap;
     }
+    .toast.lifted { bottom: calc(130px + var(--safe-bottom)); }
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Passcode Gate */
+    /* Optional Full-site Gate */
     .gate {
       position: fixed;
       inset: 0;
@@ -811,129 +974,94 @@
       padding: 24px;
     }
     .gate.open { display: flex; }
-    .gate-card {
-      width: 100%;
-      max-width: 340px;
-      background: var(--surface);
-      padding: 28px 22px;
-      border-radius: 24px;
-      text-align: center;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-    .gate-input {
-      width: 100%;
-      text-align: center;
-      letter-spacing: 6px;
-      font-size: 20px;
-      font-weight: 700;
-      padding: 12px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      margin: 14px 0;
-      outline: none;
-    }
-    .gate-input:focus { border-color: var(--primary); }
-
-    .local-tip {
-      background: #FFF6E5;
-      border: 1px solid #F7DFB2;
-      color: #8E5410;
-      border-radius: 14px;
-      padding: 10px 13px;
-      font-size: 12.5px;
-      margin: 10px 16px 2px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .local-tip button {
-      border: none;
-      background: transparent;
-      color: #8E5410;
-      font-size: 16px;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
   </style>
 </head>
 <body>
-  <!-- Optional Passcode Lock -->
+  <!-- Optional Full-Site Passcode Gate -->
   <div id="passcodeGate" class="gate">
-    <div class="gate-card">
-      <img src="./icon.svg" alt="icon" style="width:64px;height:64px;border-radius:18px;margin-bottom:10px;" />
-      <h2 id="gateTitle" style="margin:0 0 6px;font-size:20px;">谭大厨的私家厨房</h2>
-      <p style="margin:0;font-size:13px;color:var(--text-sub);">请输入专属暗号进入点菜</p>
-      <input id="gateInput" class="gate-input" type="password" inputmode="text" placeholder="输入暗号" />
-      <button id="gateSubmit" class="btn-primary">推门进店</button>
+    <div class="dialog" style="text-align:center;">
+      <img src="./icon.svg" alt="icon" style="width:52px;height:52px;border-radius:14px;margin-bottom:10px;" />
+      <h2 id="gateTitle" style="margin:0 0 4px;font-size:18px;">谭大厨的私家厨房</h2>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--text-sub);">请输入暗号进入</p>
+      <div class="field">
+        <input id="gateInput" type="password" placeholder="输入访问暗号" style="text-align:center;letter-spacing:4px;font-size:16px;" />
+      </div>
+      <button id="gateSubmit" class="btn-primary">进入厨房</button>
     </div>
   </div>
 
   <div class="app-shell">
-    <!-- Sticky Header -->
+    <!-- Minimal Sticky Header -->
     <header class="header">
       <div class="header-top">
         <div class="brand">
           <img class="brand-icon" src="./icon.svg" alt="logo" />
           <div style="min-width:0;">
             <h1 id="kitchenName" class="brand-title">谭大厨的私家厨房</h1>
-            <p id="kitchenSub" class="brand-sub">专属点菜小馆 · 今天想吃点什么？</p>
+            <p class="brand-sub">
+              <span id="syncDot" class="sync-dot"></span>
+              <span id="kitchenSub">私房菜单 · 今日想吃什么</span>
+            </p>
           </div>
         </div>
-        <span id="modePill" class="mode-pill local" title="点击刷新数据">本地预览</span>
+        <button id="chefModeBtn" class="chef-switch-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span id="chefModeLabel">大厨模式</span>
+        </button>
       </div>
 
       <div id="menuHeaderExtras">
         <div class="search-wrap">
-          <span class="search-icon">🔍</span>
-          <input id="searchInput" class="search-input" type="search" placeholder="搜菜名、食材或做法..." />
+          <span class="search-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input id="searchInput" class="search-input" type="search" placeholder="搜索菜名、食材或做法" />
+          <button id="searchClearBtn" class="search-clear" type="button" aria-label="清空">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- Local Preview Hint -->
-    <div id="localTip" class="local-tip" style="display:none;">
-      <span>当前为<b>本地预览模式</b>，数据暂存在本机。配置 <code>config.js</code> 里的 Supabase 后即可双人实时同步。</span>
-      <button id="closeLocalTip" aria-label="关闭">×</button>
-    </div>
-
-    <!-- Category Bar (Menu Tab only) -->
+    <!-- Category Bar -->
     <div id="catBar" class="cat-bar"></div>
 
-    <!-- Page 1: Menu -->
+    <!-- Page 1: Menu (Guest & Chef) -->
     <main id="page-menu" class="page active">
       <div id="dishList" class="dish-list"></div>
     </main>
 
-    <!-- Page 2: Add / Edit Dish -->
+    <!-- Page 2: Add / Edit Dish (Chef Only) -->
     <main id="page-add" class="page">
       <div class="form-card">
         <div class="section-title">
-          <span id="formTitle">👨‍🍳 上传新拿手菜</span>
-          <button id="cancelEditBtn" class="btn-ghost" style="display:none;">取消编辑</button>
+          <span id="formTitle">上传新菜</span>
+          <button id="cancelEditBtn" class="btn-ghost" type="button" style="display:none;">取消编辑</button>
         </div>
 
         <form id="dishForm">
-          <div class="field">
-            <label>菜品照片（拍照或从相册选，自动压缩秒传）</label>
-            <input id="dishPhotoInput" type="file" accept="image/*" style="display:none;" />
-            <div id="photoDropzone" class="photo-uploader">
-              <div id="photoEmpty">
-                <div style="font-size:36px;">📸</div>
-                <div class="photo-hint">点击选择诱人的菜品照片</div>
-              </div>
-              <img id="photoPreview" alt="预览图" style="display:none;" />
-            </div>
-            <div id="photoActions" class="photo-actions" style="display:none;">
-              <button type="button" id="changePhotoBtn" class="btn-soft">更换图片</button>
-              <button type="button" id="removePhotoBtn" class="btn-ghost">移除图片</button>
-            </div>
-          </div>
+          <input id="dishPhotoInput" type="file" accept="image/*" style="display:none;" />
 
-          <div class="field">
-            <label for="dishNameInput">菜名 *</label>
-            <input id="dishNameInput" type="text" placeholder="例如：糖醋排骨、番茄滑蛋" required maxlength="40" />
+          <!-- Compact Top Row: Photo + Name + Tag in one glance -->
+          <div class="quick-top-grid">
+            <div id="photoBox" class="photo-box">
+              <div id="photoEmpty">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <div style="margin-top:4px;">添加照片</div>
+              </div>
+              <img id="photoPreview" alt="预览" style="display:none;" />
+              <button type="button" id="removePhotoBtn" class="photo-remove-x" aria-label="移除照片">×</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+              <div class="field" style="margin:0;">
+                <label for="dishNameInput">菜名 *</label>
+                <input id="dishNameInput" type="text" placeholder="如：糖醋排骨" required maxlength="40" />
+              </div>
+              <div class="field" style="margin:0;">
+                <input id="dishTagInput" type="text" placeholder="短标签（选填，如：招牌、快手）" maxlength="14" />
+              </div>
+            </div>
           </div>
 
           <div class="field">
@@ -942,22 +1070,11 @@
           </div>
 
           <div class="field">
-            <label for="dishTagInput">小标签（选填）</label>
-            <input id="dishTagInput" type="text" placeholder="例如：拿手招牌 / 20分钟快手 / 下饭神器" maxlength="16" />
-            <div class="pill-group" style="margin-top:8px;">
-              <button type="button" class="select-pill quick-tag">拿手招牌</button>
-              <button type="button" class="select-pill quick-tag">下饭神器</button>
-              <button type="button" class="select-pill quick-tag">快手菜</button>
-              <button type="button" class="select-pill quick-tag">暖胃推荐</button>
-            </div>
+            <label for="dishRecipeInput">菜谱 / 食材与做法（选填）</label>
+            <textarea id="dishRecipeInput" placeholder="记录所需食材和做法步骤，做菜时在订单里可直接点开查看"></textarea>
           </div>
 
-          <div class="field">
-            <label for="dishRecipeInput">菜谱 / 食材与描述（选填）</label>
-            <textarea id="dishRecipeInput" placeholder="写点食材清单、秘制步骤，或者这道菜的小故事吧~"></textarea>
-          </div>
-
-          <button id="saveDishBtn" type="submit" class="btn-primary">保存到私家菜单</button>
+          <button id="saveDishBtn" type="submit" class="btn-primary">保存到菜单</button>
         </form>
       </div>
     </main>
@@ -966,11 +1083,11 @@
     <main id="page-orders" class="page">
       <div class="order-toolbar">
         <div class="pill-group" id="orderFilterPills">
-          <button type="button" class="select-pill active" data-filter="all">全部订单</button>
-          <button type="button" class="select-pill" data-filter="pending">待接单</button>
+          <button type="button" class="select-pill active" data-filter="all">全部</button>
+          <button type="button" class="select-pill" data-filter="pending">待做</button>
           <button type="button" class="select-pill" data-filter="done">已上菜</button>
         </div>
-        <button id="refreshOrdersBtn" class="btn-ghost" style="padding:6px 11px;">↻ 刷新</button>
+        <button id="refreshOrdersBtn" class="btn-ghost" type="button">刷新</button>
       </div>
       <div id="orderList"></div>
     </main>
@@ -981,28 +1098,28 @@
         <span id="cartCount" class="cart-badge">0</span>
         <span id="cartSummaryText" class="cart-text">已选 0 道菜</span>
       </div>
-      <button id="checkoutBtn" class="cart-go-btn">去点菜</button>
+      <button id="checkoutBtn" class="cart-go-btn" type="button">去下单</button>
     </div>
 
-    <!-- Bottom Tab Navigation -->
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="menu">
-        <span class="nav-icon">🍽️</span>
+    <!-- Bottom Tab Navigation (2 tabs for Guest, 3 tabs for Chef) -->
+    <nav id="bottomNav" class="bottom-nav">
+      <button class="nav-btn active" data-tab="menu" type="button">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
         <span>点菜</span>
       </button>
-      <button class="nav-btn" data-tab="add">
-        <span class="nav-icon">👨‍🍳</span>
+      <button class="nav-btn chef-only" data-tab="add" type="button">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
         <span>传菜</span>
       </button>
-      <button class="nav-btn" data-tab="orders">
-        <span class="nav-icon">🧾</span>
+      <button class="nav-btn" data-tab="orders" type="button">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
         <span>订单</span>
         <span id="pendingNavDot" class="nav-dot" style="display:none;">0</span>
       </button>
     </nav>
   </div>
 
-  <!-- Dish Detail Modal -->
+  <!-- Dish Detail Sheet -->
   <div id="detailModal" class="modal-backdrop">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -1010,155 +1127,163 @@
     </div>
   </div>
 
-  <!-- Cart / Submit Order Modal -->
+  <!-- Cart / Submit Order Sheet -->
   <div id="cartModal" class="modal-backdrop">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="section-title" style="margin-bottom:10px;">
-        <span>🛒 确认今日点单</span>
-        <button id="clearCartBtn" class="btn-ghost" style="padding:5px 10px;font-size:12px;">清空菜单</button>
+      <div class="section-title" style="margin-bottom:8px;">
+        <span>确认菜单</span>
+        <button id="clearCartBtn" class="btn-ghost" type="button" style="padding:4px 10px;font-size:12px;">清空</button>
       </div>
       <div id="cartItemsList" style="margin-bottom:14px;"></div>
 
       <div class="field">
-        <label>什么时候吃？</label>
+        <label>用餐时间</label>
         <div id="mealTimePills" class="pill-group">
           <button type="button" class="select-pill active" data-val="今天晚饭">今天晚饭</button>
           <button type="button" class="select-pill" data-val="今天午饭">今天午饭</button>
           <button type="button" class="select-pill" data-val="明天吃">明天吃</button>
-          <button type="button" class="select-pill" data-val="周末大餐">周末大餐</button>
+          <button type="button" class="select-pill" data-val="周末">周末</button>
         </div>
       </div>
 
       <div class="field">
-        <label for="ordererInput">点菜人</label>
-        <input id="ordererInput" type="text" maxlength="20" placeholder="谁点的菜呀" />
+        <label for="ordererInput">点单人</label>
+        <input id="ordererInput" type="text" maxlength="20" placeholder="称呼" />
       </div>
 
       <div class="field">
         <label for="orderRemarkInput">口味备注（选填）</label>
-        <input id="orderRemarkInput" type="text" maxlength="100" placeholder="例如：微辣、多放蒜、不要香菜" />
+        <input id="orderRemarkInput" type="text" maxlength="100" placeholder="如：少辣、多放蒜、不要香菜" />
         <div class="pill-group" style="margin-top:8px;">
           <button type="button" class="select-pill quick-remark">微辣</button>
-          <button type="button" class="select-pill quick-remark">免辣清淡</button>
+          <button type="button" class="select-pill quick-remark">清淡</button>
           <button type="button" class="select-pill quick-remark">多放蒜</button>
           <button type="button" class="select-pill quick-remark">不要香菜</button>
-          <button type="button" class="select-pill quick-remark">想喝汤</button>
         </div>
       </div>
 
-      <button id="submitOrderBtn" class="btn-primary">下单给谭大厨 🍳</button>
+      <button id="submitOrderBtn" class="btn-primary" type="button">提交点菜</button>
     </div>
   </div>
 
-  <!-- Order Success Modal -->
+  <!-- Order Success Sheet -->
   <div id="successModal" class="modal-backdrop">
-    <div class="sheet" style="text-align:center;">
+    <div class="sheet">
       <div class="sheet-handle"></div>
-      <div style="font-size:46px;margin-bottom:6px;">🎉</div>
-      <h3 style="margin:0 0 6px;font-size:19px;">点单成功！已通知谭大厨</h3>
-      <p id="successPreview" style="font-size:13.5px;color:var(--text-sub);background:#FFF9F2;padding:12px;border-radius:12px;white-space:pre-line;text-align:left;border:1px solid var(--border);"></p>
-      <div style="display:flex;gap:10px;margin-top:14px;">
-        <button id="copyOrderBtn" class="btn-primary" style="flex:1;">复制点菜清单发微信</button>
-        <button id="closeSuccessBtn" class="btn-ghost" style="padding:12px 16px;">去看订单</button>
+      <h3 style="margin:0 0 10px;font-size:17px;text-align:center;">已提交给谭大厨</h3>
+      <div id="successPreview" class="recipe-box" style="margin:0 0 14px;font-size:13.5px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="copyOrderBtn" class="btn-primary" type="button" style="flex:1;">复制发微信</button>
+        <button id="closeSuccessBtn" class="btn-ghost" type="button" style="padding:12px 16px;">查看订单</button>
       </div>
     </div>
+  </div>
+
+  <!-- Chef Passcode Dialog -->
+  <div id="chefAuthModal" class="modal-backdrop center">
+    <div class="dialog">
+      <h3 style="margin:0 0 4px;font-size:16.5px;">进入大厨模式</h3>
+      <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-sub);">输入口令后可上传、编辑、删除菜品及管理订单。本机验证一次后会自动记住。</p>
+      <div class="field">
+        <input id="chefPassInput" type="password" inputmode="text" placeholder="请输入大厨口令" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="chefAuthCancel" class="btn-ghost" type="button" style="flex:1;padding:10px;">取消</button>
+        <button id="chefAuthConfirm" class="btn-primary" type="button" style="flex:1;padding:10px;">解锁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chef Safe Delete Confirm Dialog -->
+  <div id="deleteConfirmModal" class="modal-backdrop center">
+    <div class="dialog">
+      <h3 style="margin:0 0 6px;font-size:16.5px;color:var(--danger);">确认删除菜品？</h3>
+      <p id="deleteConfirmDesc" style="margin:0 0 16px;font-size:13.5px;color:var(--text-sub);line-height:1.6;"></p>
+      <div style="display:flex;gap:8px;">
+        <button id="deleteCancelBtn" class="btn-ghost" type="button" style="flex:1;padding:10px;">保留</button>
+        <button id="deleteConfirmBtn" class="btn-danger" type="button" style="flex:1;padding:10px;">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox">
+    <img id="lightboxImg" alt="大图预览" />
   </div>
 
   <div id="toast" class="toast"></div>
 
-  <!-- Config & Supabase CDN -->
   <script src="./config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function () {
       const cfg = Object.assign({
         KITCHEN_NAME: '谭大厨的私家厨房',
-        KITCHEN_SUBTITLE: '专属点菜小馆 · 今天想吃点什么？',
+        KITCHEN_SUBTITLE: '私房菜单 · 今日想吃什么',
         SUPABASE_URL: '',
         SUPABASE_ANON_KEY: '',
+        CHEF_PASSCODE: '8888',
         PASSCODE: '',
         CATEGORIES: ['招牌硬菜', '家常小炒', '暖心靓汤', '主食小吃', '甜品饮品'],
-        DEFAULT_ORDERER: '吃货本货'
+        DEFAULT_ORDERER: '食客'
       }, window.KITCHEN_CONFIG || {});
 
-      const STORAGE_KEYS = {
-        dishes: 'tan_kitchen_dishes_v1',
-        orders: 'tan_kitchen_orders_v1',
-        cart: 'tan_kitchen_cart_v1',
-        orderer: 'tan_kitchen_orderer_v1'
+      const KEYS = {
+        cacheDishes: 'tk_cache_dishes_v2',
+        cacheOrders: 'tk_cache_orders_v2',
+        localDishes: 'tk_local_dishes_v2',
+        localOrders: 'tk_local_orders_v2',
+        cart: 'tk_cart_v2',
+        orderer: 'tk_orderer_v2',
+        chefToken: 'tk_chef_unlocked_v2'
       };
 
-      const CATEGORY_EMOJI = {
-        '招牌硬菜': '🍖',
-        '家常小炒': '🥘',
-        '暖心靓汤': '🍲',
-        '主食小吃': '🍜',
-        '甜品饮品': '🍮'
-      };
-
-      const DEMO_DISHES = [
-        {
-          id: 'demo-1',
-          name: '外婆红烧肉',
-          category: '招牌硬菜',
-          tag: '拿手招牌',
-          recipe: '【食材】五花肉 500g、冰糖 6 颗、葱姜蒜、八角桂皮、生抽老抽、料酒。\n【做法】\n1. 五花肉切块冷水下锅焯水去腥。\n2. 少油小火炒冰糖至枣红色，下肉翻炒上色。\n3. 加葱姜香料、生抽2勺、老抽半勺、热水没过肉，小火慢炖45分钟后大火收汁。',
-          image_url: '',
-          created_at: new Date(Date.now() - 86400000 * 2).toISOString()
-        },
-        {
-          id: 'demo-2',
-          name: '番茄滑蛋',
-          category: '家常小炒',
-          tag: '下饭神器',
-          recipe: '【食材】熟透番茄 2 个、鸡蛋 3 个、葱花、盐、少许白糖。\n【做法】\n1. 鸡蛋加少许盐和温水打散，热油炒至嫩滑盛出。\n2. 番茄去皮切块炒出浓郁沙汁，加盐和半勺糖提鲜。\n3. 倒回鸡蛋翻炒均匀撒葱花出锅！',
-          image_url: '',
-          created_at: new Date(Date.now() - 86400000).toISOString()
-        },
-        {
-          id: 'demo-3',
-          name: '玉米山药排骨汤',
-          category: '暖心靓汤',
-          tag: '暖胃推荐',
-          recipe: '【食材】肋排 400g、甜玉米 1 根、铁棍山药 1 根、胡萝卜、姜片。\n【做法】\n1. 排骨焯水洗净，加姜片和足量清水大火烧开转小火炖40分钟。\n2. 放玉米、胡萝卜、山药再炖20分钟，出锅前加盐调味。',
-          image_url: '',
-          created_at: new Date().toISOString()
-        }
-      ];
-
-      // App State
       const state = {
-        mode: 'local', // 'cloud' | 'local'
+        mode: 'local',
         sb: null,
+        isChef: false,
+        loading: true,
         activeTab: 'menu',
         activeCategory: '全部',
         search: '',
         dishes: [],
         orders: [],
-        cart: {}, // { dishId: qty }
+        cart: {},
         orderFilter: 'all',
         mealTime: '今天晚饭',
         editingDishId: null,
         pendingImageBlob: null,
         pendingImageDataUrl: '',
         keepExistingImageUrl: '',
-        lastOrderShareText: ''
+        originalEditImageUrl: '',
+        lastOrderShareText: '',
+        pendingDeleteDish: null
       };
 
-      // DOM Helpers
       const $ = (id) => document.getElementById(id);
-      const escapeHtml = (str) => String(str || '')
+      const escapeHtml = (s) => String(s || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch { return fallback; }
+      }
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
       let toastTimer = null;
       function showToast(msg) {
         const el = $('toast');
         el.textContent = msg;
+        el.classList.toggle('lifted', !$('cartBar').classList.contains('hidden'));
         el.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
@@ -1167,23 +1292,44 @@
       function formatTime(iso) {
         if (!iso) return '';
         const d = new Date(iso);
-        const pad = (n) => String(n).padStart(2, '0');
-        return `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        const p = (n) => String(n).padStart(2, '0');
+        return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
       }
 
       function genId() {
-        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-        return 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+        return (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
       }
 
-      // Client-side image compression (fast on mobile data)
+      // Extract storage path from public URL to clean up replaced/deleted images
+      function extractStoragePath(url) {
+        if (!url) return null;
+        const marker = '/storage/v1/object/public/dish-images/';
+        const idx = url.indexOf(marker);
+        if (idx === -1) return null;
+        return decodeURIComponent(url.slice(idx + marker.length).split('?')[0]);
+      }
+
+      async function removeCloudImage(url) {
+        if (state.mode !== 'cloud') return;
+        const path = extractStoragePath(url);
+        if (!path) return;
+        try {
+          await state.sb.storage.from('dish-images').remove([path]);
+        } catch (err) {
+          console.warn('清理旧图失败（可忽略）:', err);
+        }
+      }
+
+      // Client-side image compression
       function compressImage(file, maxSide = 1200, quality = 0.82) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onerror = () => reject(new Error('读取图片失败'));
           reader.onload = (e) => {
             const img = new Image();
-            img.onerror = () => reject(new Error('图片格式不支持'));
+            img.onerror = () => reject(new Error('不支持的图片格式'));
             img.onload = () => {
               let { width, height } = img;
               if (width > maxSide || height > maxSide) {
@@ -1203,9 +1349,7 @@
               ctx.fillRect(0, 0, width, height);
               ctx.drawImage(img, 0, 0, width, height);
               const dataUrl = canvas.toDataURL('image/jpeg', quality);
-              canvas.toBlob((blob) => {
-                resolve({ blob, dataUrl });
-              }, 'image/jpeg', quality);
+              canvas.toBlob((blob) => resolve({ blob, dataUrl }), 'image/jpeg', quality);
             };
             img.src = e.target.result;
           };
@@ -1213,42 +1357,52 @@
         });
       }
 
-      // Data Layer (Cloud via Supabase OR Local via localStorage)
+      // Role Management (Guest default, Chef unlocked by passcode)
+      function applyChefUI() {
+        $('bottomNav').classList.toggle('chef-mode', state.isChef);
+        $('chefModeBtn').classList.toggle('active', state.isChef);
+        $('chefModeLabel').textContent = state.isChef ? '大厨中 · 退出' : '大厨模式';
+        if (!state.isChef && state.activeTab === 'add') {
+          switchTab('menu');
+        }
+        renderOrders();
+      }
+
+      function initChefRole() {
+        const expected = String(cfg.CHEF_PASSCODE || '').trim();
+        if (!expected) {
+          state.isChef = true;
+        } else {
+          state.isChef = localStorage.getItem(KEYS.chefToken) === expected;
+        }
+        applyChefUI();
+      }
+
+      // Backend init + Stale-While-Revalidate cache
       function initBackend() {
         const hasCreds = Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
         if (hasCreds && window.supabase && typeof window.supabase.createClient === 'function') {
           state.sb = window.supabase.createClient(cfg.SUPABASE_URL.trim(), cfg.SUPABASE_ANON_KEY.trim());
           state.mode = 'cloud';
-          $('modePill').textContent = '☁️ 云端同步';
-          $('modePill').className = 'mode-pill cloud';
-          $('localTip').style.display = 'none';
+          $('syncDot').className = 'sync-dot';
+          // Instant render from cache before cloud finishes
+          const cachedDishes = loadJSON(KEYS.cacheDishes, null);
+          const cachedOrders = loadJSON(KEYS.cacheOrders, null);
+          if (Array.isArray(cachedDishes)) {
+            state.dishes = cachedDishes;
+            state.orders = Array.isArray(cachedOrders) ? cachedOrders : [];
+            state.loading = false;
+            renderAll();
+          }
         } else {
           state.mode = 'local';
-          $('modePill').textContent = '本地预览';
-          $('modePill').className = 'mode-pill local';
-          $('localTip').style.display = 'flex';
-        }
-      }
-
-      function saveLocal(key, val) {
-        try {
-          localStorage.setItem(key, JSON.stringify(val));
-        } catch (err) {
-          showToast('本地空间已满，建议配置云端存储或删除旧图');
-        }
-      }
-
-      function loadLocal(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch {
-          return fallback;
+          $('syncDot').className = 'sync-dot local';
         }
       }
 
       async function fetchAllData(silent = false) {
         if (state.mode === 'cloud') {
+          $('syncDot').classList.add('syncing');
           try {
             const [dRes, oRes] = await Promise.all([
               state.sb.from('dishes').select('*').order('created_at', { ascending: false }),
@@ -1258,44 +1412,46 @@
             if (oRes.error) throw oRes.error;
             state.dishes = dRes.data || [];
             state.orders = oRes.data || [];
-            if (!silent) showToast('已同步最新菜单');
+            saveJSON(KEYS.cacheDishes, state.dishes);
+            saveJSON(KEYS.cacheOrders, state.orders);
+            state.loading = false;
+            renderAll();
+            if (!silent) showToast('已同步最新数据');
           } catch (err) {
-            console.error(err);
-            showToast('云端同步失败：' + (err.message || '请检查网络与配置'));
+            state.loading = false;
+            renderAll();
+            showToast('同步失败：' + (err.message || '请检查网络'));
+          } finally {
+            $('syncDot').classList.remove('syncing');
           }
         } else {
-          let dishes = loadLocal(STORAGE_KEYS.dishes, null);
-          if (!dishes) {
-            dishes = DEMO_DISHES;
-            saveLocal(STORAGE_KEYS.dishes, dishes);
-          }
-          state.dishes = dishes;
-          state.orders = loadLocal(STORAGE_KEYS.orders, []);
+          state.dishes = loadJSON(KEYS.localDishes, []);
+          state.orders = loadJSON(KEYS.localOrders, []);
+          state.loading = false;
+          renderAll();
         }
-        renderAll();
       }
 
       async function uploadImageIfNeeded() {
         if (!state.pendingImageBlob && !state.pendingImageDataUrl) {
           return state.keepExistingImageUrl || '';
         }
-        if (state.mode === 'local') {
-          return state.pendingImageDataUrl;
-        }
+        if (state.mode === 'local') return state.pendingImageDataUrl;
         const fileName = `dishes/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
-        const { error: uploadErr } = await state.sb.storage
+        const { error } = await state.sb.storage
           .from('dish-images')
-          .upload(fileName, state.pendingImageBlob, {
-            contentType: 'image/jpeg',
-            upsert: false
-          });
-        if (uploadErr) throw uploadErr;
+          .upload(fileName, state.pendingImageBlob, { contentType: 'image/jpeg', upsert: false });
+        if (error) throw error;
         const { data } = state.sb.storage.from('dish-images').getPublicUrl(fileName);
         return data.publicUrl;
       }
 
       async function saveDish(payload) {
         const image_url = await uploadImageIfNeeded();
+        const oldUrlToClean = (state.editingDishId && state.originalEditImageUrl && state.originalEditImageUrl !== image_url)
+          ? state.originalEditImageUrl
+          : '';
+
         if (state.mode === 'cloud') {
           if (state.editingDishId) {
             const { data, error } = await state.sb
@@ -1315,53 +1471,45 @@
             if (error) throw error;
             state.dishes.unshift(data);
           }
+          saveJSON(KEYS.cacheDishes, state.dishes);
+          if (oldUrlToClean) removeCloudImage(oldUrlToClean);
         } else {
           if (state.editingDishId) {
             state.dishes = state.dishes.map(d => d.id === state.editingDishId ? { ...d, ...payload, image_url } : d);
           } else {
-            state.dishes.unshift({
-              id: genId(),
-              ...payload,
-              image_url,
-              created_at: new Date().toISOString()
-            });
+            state.dishes.unshift({ id: genId(), ...payload, image_url, created_at: new Date().toISOString() });
           }
-          saveLocal(STORAGE_KEYS.dishes, state.dishes);
+          saveJSON(KEYS.localDishes, state.dishes);
         }
       }
 
-      async function deleteDish(id) {
+      async function deleteDish(dish) {
         if (state.mode === 'cloud') {
-          const { error } = await state.sb.from('dishes').delete().eq('id', id);
+          const { error } = await state.sb.from('dishes').delete().eq('id', dish.id);
           if (error) throw error;
-          state.dishes = state.dishes.filter(d => d.id !== id);
+          state.dishes = state.dishes.filter(d => d.id !== dish.id);
+          saveJSON(KEYS.cacheDishes, state.dishes);
+          if (dish.image_url) removeCloudImage(dish.image_url);
         } else {
-          state.dishes = state.dishes.filter(d => d.id !== id);
-          saveLocal(STORAGE_KEYS.dishes, state.dishes);
+          state.dishes = state.dishes.filter(d => d.id !== dish.id);
+          saveJSON(KEYS.localDishes, state.dishes);
         }
-        delete state.cart[id];
-        saveLocal(STORAGE_KEYS.cart, state.cart);
+        delete state.cart[dish.id];
+        saveJSON(KEYS.cart, state.cart);
         renderAll();
       }
 
-      async function createOrder(orderPayload) {
+      async function createOrder(payload) {
         if (state.mode === 'cloud') {
-          const { data, error } = await state.sb
-            .from('orders')
-            .insert([orderPayload])
-            .select()
-            .single();
+          const { data, error } = await state.sb.from('orders').insert([payload]).select().single();
           if (error) throw error;
           state.orders.unshift(data);
+          saveJSON(KEYS.cacheOrders, state.orders);
           return data;
         } else {
-          const order = {
-            id: genId(),
-            ...orderPayload,
-            created_at: new Date().toISOString()
-          };
+          const order = { id: genId(), ...payload, created_at: new Date().toISOString() };
           state.orders.unshift(order);
-          saveLocal(STORAGE_KEYS.orders, state.orders);
+          saveJSON(KEYS.localOrders, state.orders);
           return order;
         }
       }
@@ -1373,21 +1521,27 @@
         if (state.mode === 'cloud') {
           const { error } = await state.sb.from('orders').update({ status: nextStatus }).eq('id', orderId);
           if (error) throw error;
+          target.status = nextStatus;
+          saveJSON(KEYS.cacheOrders, state.orders);
+        } else {
+          target.status = nextStatus;
+          saveJSON(KEYS.localOrders, state.orders);
         }
-        target.status = nextStatus;
-        if (state.mode === 'local') saveLocal(STORAGE_KEYS.orders, state.orders);
         renderOrders();
         updatePendingBadge();
-        showToast(nextStatus === 'done' ? '已标记为上菜啦 🍽️' : '已重新设为待接单');
+        showToast(nextStatus === 'done' ? '已标记为上菜' : '已改回待做');
       }
 
       async function deleteOrder(orderId) {
         if (state.mode === 'cloud') {
           const { error } = await state.sb.from('orders').delete().eq('id', orderId);
           if (error) throw error;
+          state.orders = state.orders.filter(o => o.id !== orderId);
+          saveJSON(KEYS.cacheOrders, state.orders);
+        } else {
+          state.orders = state.orders.filter(o => o.id !== orderId);
+          saveJSON(KEYS.localOrders, state.orders);
         }
-        state.orders = state.orders.filter(o => o.id !== orderId);
-        if (state.mode === 'local') saveLocal(STORAGE_KEYS.orders, state.orders);
         renderOrders();
         updatePendingBadge();
         showToast('订单已删除');
@@ -1395,15 +1549,42 @@
 
       // Renderers
       function renderCategories() {
+        const counts = {};
+        state.dishes.forEach(d => { counts[d.category] = (counts[d.category] || 0) + 1; });
         const cats = ['全部', ...cfg.CATEGORIES];
-        $('catBar').innerHTML = cats.map(c => `
-          <button class="cat-chip ${state.activeCategory === c ? 'active' : ''}" data-cat="${escapeHtml(c)}">
-            ${escapeHtml(c)}
-          </button>
+        $('catBar').innerHTML = cats.map(c => {
+          const num = c === '全部' ? state.dishes.length : (counts[c] || 0);
+          return `
+            <button class="cat-chip ${state.activeCategory === c ? 'active' : ''}" data-cat="${escapeHtml(c)}" type="button">
+              <span>${escapeHtml(c)}</span>
+              ${num > 0 ? `<span class="cat-count">${num}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderSkeleton() {
+        $('dishList').innerHTML = [1, 2, 3].map(() => `
+          <div class="skeleton-card">
+            <div class="skel" style="width:96px;height:96px;flex-shrink:0;"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:4px 0;">
+              <div class="skel" style="width:52%;height:18px;"></div>
+              <div class="skel" style="width:90%;height:13px;"></div>
+              <div class="skel" style="width:65%;height:13px;"></div>
+            </div>
+          </div>
         `).join('');
       }
 
+      const DISH_FALLBACK_SVG = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`;
+      const PLUS_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+      const MINUS_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg>`;
+
       function renderMenu() {
+        if (state.loading) {
+          renderSkeleton();
+          return;
+        }
         const kw = state.search.trim().toLowerCase();
         const filtered = state.dishes.filter(d => {
           const matchCat = state.activeCategory === '全部' || d.category === state.activeCategory;
@@ -1415,37 +1596,39 @@
         });
 
         if (filtered.length === 0) {
+          const hint = state.dishes.length === 0
+            ? (state.isChef ? '点底部「传菜」，上传第一道拿手菜' : '大厨暂未上架菜品，点右上角可进入大厨模式上传')
+            : '换个关键词或分类试试';
           $('dishList').innerHTML = `
             <div class="empty-state">
-              <div class="emoji">🍳</div>
-              <div style="font-weight:700;font-size:15px;color:var(--text);">还没有匹配的菜品</div>
-              <div style="font-size:13px;margin-top:6px;">点底部「传菜」，让谭大厨上传几道拿手好菜吧！</div>
+              <div style="color:var(--text-muted);">${DISH_FALLBACK_SVG}</div>
+              <div class="empty-title">${state.dishes.length === 0 ? '菜单还是空的' : '没有找到相关菜品'}</div>
+              <div class="empty-sub">${hint}</div>
             </div>`;
           return;
         }
 
         $('dishList').innerHTML = filtered.map(d => {
           const qty = state.cart[d.id] || 0;
-          const emoji = CATEGORY_EMOJI[d.category] || '🍽️';
           const thumbHtml = d.image_url
             ? `<img class="dish-thumb" src="${escapeHtml(d.image_url)}" alt="${escapeHtml(d.name)}" loading="lazy" />`
-            : `<div class="dish-placeholder">${emoji}</div>`;
+            : `<div class="dish-placeholder">${DISH_FALLBACK_SVG}</div>`;
           return `
-            <article class="dish-card" data-id="${escapeHtml(d.id)}">
+            <article class="dish-card ${qty > 0 ? 'in-cart' : ''}" data-id="${escapeHtml(d.id)}">
               <div class="dish-thumb-wrap" data-action="detail">${thumbHtml}</div>
               <div class="dish-info">
-                <div>
-                  <div class="dish-title-row" data-action="detail">
+                <div class="dish-head" data-action="detail">
+                  <div class="dish-title-row">
                     <h3 class="dish-name">${escapeHtml(d.name)}</h3>
                     ${d.tag ? `<span class="dish-tag">${escapeHtml(d.tag)}</span>` : ''}
                   </div>
-                  <p class="dish-desc" data-action="detail">${escapeHtml(d.recipe || '谭大厨私房秘制，点击查看详情~')}</p>
+                  <p class="dish-desc">${escapeHtml(d.recipe || '点击查看菜品详情')}</p>
                 </div>
                 <div class="dish-bottom">
                   <span class="dish-cat-label">${escapeHtml(d.category)}</span>
                   <div class="stepper">
-                    ${qty > 0 ? `<button type="button" class="step-btn minus" data-action="minus">−</button><span class="step-qty">${qty}</span>` : ''}
-                    <button type="button" class="step-btn plus" data-action="plus">+</button>
+                    ${qty > 0 ? `<button type="button" class="step-btn minus" data-action="minus" aria-label="减少">${MINUS_SVG}</button><span class="step-qty">${qty}</span>` : ''}
+                    <button type="button" class="step-btn plus" data-action="plus" aria-label="添加">${PLUS_SVG}</button>
                   </div>
                 </div>
               </div>
@@ -1454,33 +1637,38 @@
         }).join('');
       }
 
-      function renderCartBar() {
+      function renderCartBar(animate = false) {
         let total = 0;
+        const names = [];
         Object.entries(state.cart).forEach(([id, q]) => {
-          if (q > 0 && state.dishes.some(d => d.id === id)) total += q;
+          const d = state.dishes.find(x => x.id === id);
+          if (q > 0 && d) {
+            total += q;
+            names.push(d.name);
+          }
         });
         const bar = $('cartBar');
         if (total > 0 && state.activeTab === 'menu') {
           bar.classList.remove('hidden');
           $('cartCount').textContent = total;
-          $('cartSummaryText').textContent = `已选 ${total} 道菜，点我去备注`;
+          $('cartSummaryText').textContent = names.slice(0, 2).join('、') + (names.length > 2 ? ` 等${names.length}道` : '');
+          if (animate) {
+            bar.classList.remove('bump');
+            void bar.offsetWidth;
+            bar.classList.add('bump');
+          }
         } else {
           bar.classList.add('hidden');
         }
       }
 
       function renderOrders() {
-        const list = state.orders.filter(o => {
-          if (state.orderFilter === 'all') return true;
-          return o.status === state.orderFilter;
-        });
-
+        const list = state.orders.filter(o => state.orderFilter === 'all' || o.status === state.orderFilter);
         if (list.length === 0) {
           $('orderList').innerHTML = `
             <div class="empty-state">
-              <div class="emoji">🧾</div>
-              <div style="font-weight:700;font-size:15px;color:var(--text);">暂无点菜记录</div>
-              <div style="font-size:13px;margin-top:6px;">快去首页选几道想吃的菜下单吧~</div>
+              <div class="empty-title">暂无订单</div>
+              <div class="empty-sub">去点菜页挑选想吃的菜下单吧</div>
             </div>`;
           return;
         }
@@ -1492,19 +1680,31 @@
             <div class="order-card" data-order-id="${escapeHtml(o.id)}">
               <div class="order-head">
                 <div>
-                  <div class="order-meta">${escapeHtml(o.meal_time || '今天吃')} · ${escapeHtml(o.orderer || cfg.DEFAULT_ORDERER)}</div>
+                  <div class="order-meta">${escapeHtml(o.meal_time || '今日')} · ${escapeHtml(o.orderer || cfg.DEFAULT_ORDERER)}</div>
                   <div class="order-time">${formatTime(o.created_at)}</div>
                 </div>
-                <span class="status-badge ${isDone ? 'done' : 'pending'}">${isDone ? '✅ 已上菜' : '🔥 待接单'}</span>
+                <span class="status-badge ${isDone ? 'done' : 'pending'}">${isDone ? '已上菜' : '待做'}</span>
               </div>
               <ul class="order-items">
-                ${items.map(it => `<li><span>${escapeHtml(it.name)}</span><span style="color:var(--primary);font-weight:700;">× ${it.qty}</span></li>`).join('')}
+                ${items.map(it => {
+                  const matchedDish = state.dishes.find(d => d.id === it.dish_id || d.name === it.name);
+                  const canOpen = Boolean(matchedDish);
+                  return `
+                    <li class="order-item-row">
+                      <button type="button" class="order-dish-link ${canOpen ? 'clickable' : ''}" data-open-dish="${canOpen ? escapeHtml(matchedDish.id) : ''}">
+                        <span>${escapeHtml(it.name)}</span>
+                        ${canOpen && matchedDish.recipe ? '<span class="recipe-cue">看菜谱 ›</span>' : ''}
+                      </button>
+                      <span style="color:var(--primary);font-weight:700;font-variant-numeric:tabular-nums;">× ${it.qty}</span>
+                    </li>`;
+                }).join('')}
               </ul>
-              ${o.remark ? `<div class="order-remark">📝 备注：${escapeHtml(o.remark)}</div>` : ''}
+              ${o.remark ? `<div class="order-remark">备注：${escapeHtml(o.remark)}</div>` : ''}
               <div class="order-actions">
-                <button class="btn-ghost" data-order-action="copy">复制发微信</button>
-                <button class="btn-soft" data-order-action="toggle">${isDone ? '改回待做' : '标记已上菜'}</button>
-                <button class="btn-danger" data-order-action="delete">删除</button>
+                <button type="button" class="btn-ghost" data-order-action="copy">复制发微信</button>
+                <button type="button" class="btn-ghost" data-order-action="reorder">再来一单</button>
+                ${state.isChef ? `<button type="button" class="btn-soft" data-order-action="toggle">${isDone ? '改回待做' : '标记已上菜'}</button>` : ''}
+                ${state.isChef ? `<button type="button" class="btn-danger" data-order-action="delete">删除</button>` : ''}
               </div>
             </div>
           `;
@@ -1516,7 +1716,7 @@
         const dot = $('pendingNavDot');
         if (count > 0) {
           dot.textContent = count > 99 ? '99+' : count;
-          dot.style.display = 'flex';
+          dot.style.display = 'inline-flex';
         } else {
           dot.style.display = 'none';
         }
@@ -1525,32 +1725,32 @@
       function renderAll() {
         renderCategories();
         renderMenu();
-        renderCartBar();
+        renderCartBar(false);
         renderOrders();
         updatePendingBadge();
       }
 
-      // Cart helpers
+      // Cart
       function changeCart(dishId, delta) {
         const next = Math.max(0, (state.cart[dishId] || 0) + delta);
         if (next === 0) delete state.cart[dishId];
         else state.cart[dishId] = next;
-        saveLocal(STORAGE_KEYS.cart, state.cart);
+        saveJSON(KEYS.cart, state.cart);
         renderMenu();
-        renderCartBar();
+        renderCartBar(delta > 0);
       }
 
       function buildShareText(order) {
-        const lines = (order.items || []).map(it => `• ${it.name} ×${it.qty}`).join('\n');
-        let text = `🍽️【${cfg.KITCHEN_NAME}】点菜啦！\n⏰ 用餐：${order.meal_time}\n👤 点单：${order.orderer}\n${lines}`;
-        if (order.remark) text += `\n📝 备注：${order.remark}`;
+        const lines = (order.items || []).map(it => `- ${it.name} ×${it.qty}`).join('\n');
+        let text = `【${cfg.KITCHEN_NAME}】\n用餐：${order.meal_time}\n点单：${order.orderer}\n${lines}`;
+        if (order.remark) text += `\n备注：${order.remark}`;
         return text;
       }
 
       async function copyText(text) {
         try {
           await navigator.clipboard.writeText(text);
-          showToast('已复制，直接去微信粘贴发送吧 💬');
+          showToast('已复制，去微信粘贴即可');
         } catch {
           const ta = document.createElement('textarea');
           ta.value = text;
@@ -1558,57 +1758,65 @@
           ta.select();
           document.execCommand('copy');
           document.body.removeChild(ta);
-          showToast('已复制，直接去微信粘贴发送吧 💬');
+          showToast('已复制，去微信粘贴即可');
         }
       }
 
-      // Detail Modal
+      // Dish Detail Sheet (Guest sees read-only + Add; Chef also sees Edit & Safe Delete)
       function openDishDetail(dishId) {
         const d = state.dishes.find(x => x.id === dishId);
         if (!d) return;
-        const emoji = CATEGORY_EMOJI[d.category] || '🍽️';
         const cover = d.image_url
-          ? `<img class="detail-cover" src="${escapeHtml(d.image_url)}" alt="${escapeHtml(d.name)}" />`
-          : `<div class="detail-cover dish-placeholder" style="height:170px;font-size:52px;">${emoji}</div>`;
+          ? `<img id="detailCoverImg" class="detail-cover" src="${escapeHtml(d.image_url)}" alt="${escapeHtml(d.name)}" />`
+          : '';
+
+        const chefButtons = state.isChef
+          ? `<button id="detailEdit" class="btn-soft" type="button">编辑</button>
+             <button id="detailDelete" class="btn-danger" type="button">删除</button>`
+          : '';
 
         $('detailBody').innerHTML = `
           ${cover}
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <h2 style="margin:0;font-size:20px;">${escapeHtml(d.name)}</h2>
-            <div style="display:flex;gap:6px;">
-              <span class="dish-cat-label">${escapeHtml(d.category)}</span>
+            <h2 style="margin:0;font-size:19px;">${escapeHtml(d.name)}</h2>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="dish-cat-label" style="background:var(--surface-muted);padding:2px 8px;border-radius:6px;">${escapeHtml(d.category)}</span>
               ${d.tag ? `<span class="dish-tag">${escapeHtml(d.tag)}</span>` : ''}
             </div>
           </div>
-          <div class="recipe-box">${escapeHtml(d.recipe || '谭大厨还没写具体做法，欢迎点击下方「编辑」补充食材与步骤~')}</div>
+          <div class="recipe-box">${escapeHtml(d.recipe || '暂未填写菜谱说明')}</div>
           <div style="display:flex;gap:8px;">
-            <button id="detailAddCart" class="btn-primary" style="flex:1;">+ 加入今日菜单</button>
-            <button id="detailEdit" class="btn-soft">编辑</button>
-            <button id="detailDelete" class="btn-danger">删除</button>
+            <button id="detailAddCart" class="btn-primary" type="button" style="flex:1;">加入今日菜单</button>
+            ${chefButtons}
           </div>
         `;
 
         $('detailModal').classList.add('open');
+
+        if ($('detailCoverImg')) {
+          $('detailCoverImg').onclick = () => {
+            $('lightboxImg').src = d.image_url;
+            $('lightbox').classList.add('open');
+          };
+        }
 
         $('detailAddCart').onclick = () => {
           changeCart(d.id, 1);
           $('detailModal').classList.remove('open');
           showToast(`已加入「${d.name}」`);
         };
-        $('detailEdit').onclick = () => {
-          $('detailModal').classList.remove('open');
-          startEditDish(d);
-        };
-        $('detailDelete').onclick = async () => {
-          if (!confirm(`确定要从菜单里删除「${d.name}」吗？`)) return;
-          try {
-            await deleteDish(d.id);
+
+        if (state.isChef) {
+          $('detailEdit').onclick = () => {
             $('detailModal').classList.remove('open');
-            showToast('已删除菜品');
-          } catch (err) {
-            showToast('删除失败：' + (err.message || err));
-          }
-        };
+            startEditDish(d);
+          };
+          $('detailDelete').onclick = () => {
+            state.pendingDeleteDish = d;
+            $('deleteConfirmDesc').textContent = `删除后「${d.name}」及其菜谱将从云端永久移除，无法恢复。`;
+            $('deleteConfirmModal').classList.add('open');
+          };
+        }
       }
 
       // Cart Modal
@@ -1616,25 +1824,23 @@
         const entries = Object.entries(state.cart)
           .map(([id, qty]) => ({ dish: state.dishes.find(d => d.id === id), qty }))
           .filter(x => x.dish && x.qty > 0);
-        if (entries.length === 0) {
-          showToast('还没选菜呢~');
-          return;
-        }
+        if (entries.length === 0) return;
+
         $('cartItemsList').innerHTML = entries.map(({ dish, qty }) => `
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border);">
-            <span style="font-weight:700;font-size:14.5px;">${escapeHtml(dish.name)}</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--surface-muted);">
+            <span style="font-weight:600;font-size:14.5px;">${escapeHtml(dish.name)}</span>
             <div class="stepper">
-              <button type="button" class="step-btn minus" data-cart-id="${escapeHtml(dish.id)}" data-delta="-1">−</button>
+              <button type="button" class="step-btn minus" data-cart-id="${escapeHtml(dish.id)}" data-delta="-1">${MINUS_SVG}</button>
               <span class="step-qty">${qty}</span>
-              <button type="button" class="step-btn plus" data-cart-id="${escapeHtml(dish.id)}" data-delta="1">+</button>
+              <button type="button" class="step-btn plus" data-cart-id="${escapeHtml(dish.id)}" data-delta="1">${PLUS_SVG}</button>
             </div>
           </div>
         `).join('');
-        $('ordererInput').value = loadLocal(STORAGE_KEYS.orderer, cfg.DEFAULT_ORDERER);
+        $('ordererInput').value = loadJSON(KEYS.orderer, cfg.DEFAULT_ORDERER);
         $('cartModal').classList.add('open');
       }
 
-      // Add / Edit Dish Form
+      // Chef Add / Edit Form
       let formSelectedCategory = cfg.CATEGORIES[0] || '家常小炒';
 
       function renderFormCategoryPills() {
@@ -1645,13 +1851,28 @@
         `).join('');
       }
 
+      function updatePhotoPreview(src) {
+        if (src) {
+          $('photoPreview').src = src;
+          $('photoPreview').style.display = 'block';
+          $('photoEmpty').style.display = 'none';
+          $('removePhotoBtn').classList.add('show');
+        } else {
+          $('photoPreview').src = '';
+          $('photoPreview').style.display = 'none';
+          $('photoEmpty').style.display = 'block';
+          $('removePhotoBtn').classList.remove('show');
+        }
+      }
+
       function resetDishForm() {
         state.editingDishId = null;
         state.pendingImageBlob = null;
         state.pendingImageDataUrl = '';
         state.keepExistingImageUrl = '';
-        $('formTitle').textContent = '👨‍🍳 上传新拿手菜';
-        $('saveDishBtn').textContent = '保存到私家菜单';
+        state.originalEditImageUrl = '';
+        $('formTitle').textContent = '上传新菜';
+        $('saveDishBtn').textContent = '保存到菜单';
         $('cancelEditBtn').style.display = 'none';
         $('dishForm').reset();
         formSelectedCategory = cfg.CATEGORIES[0] || '家常小炒';
@@ -1664,7 +1885,8 @@
         state.pendingImageBlob = null;
         state.pendingImageDataUrl = '';
         state.keepExistingImageUrl = d.image_url || '';
-        $('formTitle').textContent = '✏️ 编辑菜品';
+        state.originalEditImageUrl = d.image_url || '';
+        $('formTitle').textContent = '编辑菜品';
         $('saveDishBtn').textContent = '保存修改';
         $('cancelEditBtn').style.display = 'inline-block';
         $('dishNameInput').value = d.name || '';
@@ -1676,51 +1898,38 @@
         switchTab('add');
       }
 
-      function updatePhotoPreview(src) {
-        if (src) {
-          $('photoPreview').src = src;
-          $('photoPreview').style.display = 'block';
-          $('photoEmpty').style.display = 'none';
-          $('photoActions').style.display = 'flex';
-        } else {
-          $('photoPreview').src = '';
-          $('photoPreview').style.display = 'none';
-          $('photoEmpty').style.display = 'block';
-          $('photoActions').style.display = 'none';
-        }
-      }
-
-      // Tab Switching
       function switchTab(tab) {
+        if (tab === 'add' && !state.isChef) {
+          openChefAuth();
+          return;
+        }
         state.activeTab = tab;
-        document.querySelectorAll('.nav-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.tab === tab);
-        });
-        document.querySelectorAll('.page').forEach(p => {
-          p.classList.toggle('active', p.id === `page-${tab}`);
-        });
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${tab}`));
         $('menuHeaderExtras').style.display = tab === 'menu' ? 'block' : 'none';
         $('catBar').style.display = tab === 'menu' ? 'flex' : 'none';
-        renderCartBar();
-        if (tab === 'orders' && state.mode === 'cloud') {
-          fetchAllData(true);
-        }
+        renderCartBar(false);
+        if (tab === 'orders' && state.mode === 'cloud') fetchAllData(true);
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
-      // Passcode Gate
-      function initPasscodeGate() {
-        const code = (cfg.PASSCODE || '').trim();
-        if (!code) return;
-        if (sessionStorage.getItem('tan_kitchen_unlocked') === code) return;
+      function openChefAuth() {
+        $('chefPassInput').value = '';
+        $('chefAuthModal').classList.add('open');
+        setTimeout(() => $('chefPassInput').focus(), 120);
+      }
+
+      function initFullSiteGate() {
+        const code = String(cfg.PASSCODE || '').trim();
+        if (!code || sessionStorage.getItem('tk_site_unlocked') === code) return;
         $('gateTitle').textContent = cfg.KITCHEN_NAME;
         $('passcodeGate').classList.add('open');
         const verify = () => {
           if ($('gateInput').value.trim() === code) {
-            sessionStorage.setItem('tan_kitchen_unlocked', code);
+            sessionStorage.setItem('tk_site_unlocked', code);
             $('passcodeGate').classList.remove('open');
           } else {
-            showToast('暗号不对哦，再想想~');
+            showToast('暗号不对');
             $('gateInput').value = '';
           }
         };
@@ -1728,23 +1937,89 @@
         $('gateInput').onkeydown = (e) => { if (e.key === 'Enter') verify(); };
       }
 
-      // Event Bindings
       function bindEvents() {
-        // Brand text from config
         document.title = cfg.KITCHEN_NAME;
         $('kitchenName').textContent = cfg.KITCHEN_NAME;
         $('kitchenSub').textContent = cfg.KITCHEN_SUBTITLE;
 
-        $('closeLocalTip').onclick = () => { $('localTip').style.display = 'none'; };
-        $('modePill').onclick = () => fetchAllData(false);
+        // Chef Mode Toggle
+        $('chefModeBtn').onclick = () => {
+          if (state.isChef) {
+            if (!String(cfg.CHEF_PASSCODE || '').trim()) {
+              showToast('未设置大厨口令');
+              return;
+            }
+            localStorage.removeItem(KEYS.chefToken);
+            state.isChef = false;
+            resetDishForm();
+            applyChefUI();
+            showToast('已切回点菜视角');
+          } else {
+            openChefAuth();
+          }
+        };
+
+        const verifyChef = () => {
+          const input = $('chefPassInput').value.trim();
+          const expected = String(cfg.CHEF_PASSCODE || '').trim();
+          if (input === expected) {
+            localStorage.setItem(KEYS.chefToken, expected);
+            state.isChef = true;
+            $('chefAuthModal').classList.remove('open');
+            applyChefUI();
+            showToast('已进入大厨模式');
+          } else {
+            showToast('口令不对');
+            $('chefPassInput').value = '';
+            $('chefPassInput').focus();
+          }
+        };
+        $('chefAuthConfirm').onclick = verifyChef;
+        $('chefPassInput').onkeydown = (e) => { if (e.key === 'Enter') verifyChef(); };
+        $('chefAuthCancel').onclick = () => $('chefAuthModal').classList.remove('open');
+
+        // Safe Delete Dialog
+        $('deleteCancelBtn').onclick = () => {
+          state.pendingDeleteDish = null;
+          $('deleteConfirmModal').classList.remove('open');
+        };
+        $('deleteConfirmBtn').onclick = async () => {
+          const dish = state.pendingDeleteDish;
+          if (!dish) return;
+          const btn = $('deleteConfirmBtn');
+          btn.disabled = true;
+          btn.textContent = '删除中...';
+          try {
+            await deleteDish(dish);
+            $('deleteConfirmModal').classList.remove('open');
+            $('detailModal').classList.remove('open');
+            showToast(`已删除「${dish.name}」`);
+          } catch (err) {
+            showToast('删除失败：' + (err.message || err));
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '确认删除';
+            state.pendingDeleteDish = null;
+          }
+        };
+
+        // Lightbox close
+        $('lightbox').onclick = () => $('lightbox').classList.remove('open');
 
         // Search
         $('searchInput').addEventListener('input', (e) => {
           state.search = e.target.value;
+          $('searchClearBtn').classList.toggle('show', Boolean(state.search));
           renderMenu();
         });
+        $('searchClearBtn').onclick = () => {
+          state.search = '';
+          $('searchInput').value = '';
+          $('searchClearBtn').classList.remove('show');
+          renderMenu();
+        };
 
-        // Category Filter
+        // Categories
         $('catBar').addEventListener('click', (e) => {
           const btn = e.target.closest('.cat-chip');
           if (!btn) return;
@@ -1753,41 +2028,39 @@
           renderMenu();
         });
 
-        // Menu Dish Actions
+        // Dish List Actions
         $('dishList').addEventListener('click', (e) => {
           const card = e.target.closest('.dish-card');
           if (!card) return;
-          const id = card.dataset.id;
           const actionEl = e.target.closest('[data-action]');
           if (!actionEl) return;
-          const action = actionEl.dataset.action;
-          if (action === 'plus') changeCart(id, 1);
-          else if (action === 'minus') changeCart(id, -1);
-          else if (action === 'detail') openDishDetail(id);
+          const id = card.dataset.id;
+          const act = actionEl.dataset.action;
+          if (act === 'plus') changeCart(id, 1);
+          else if (act === 'minus') changeCart(id, -1);
+          else if (act === 'detail') openDishDetail(id);
         });
 
-        // Bottom Nav
+        // Nav
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
-        // Cart Bar & Modal
+        // Cart
         $('openCartBtn').onclick = openCartModal;
         $('checkoutBtn').onclick = openCartModal;
         $('clearCartBtn').onclick = () => {
           state.cart = {};
-          saveLocal(STORAGE_KEYS.cart, state.cart);
+          saveJSON(KEYS.cart, state.cart);
           $('cartModal').classList.remove('open');
           renderMenu();
-          renderCartBar();
+          renderCartBar(false);
         };
-
         $('cartItemsList').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-cart-id]');
           if (!btn) return;
           changeCart(btn.dataset.cartId, Number(btn.dataset.delta));
-          const hasAny = Object.values(state.cart).some(q => q > 0);
-          if (!hasAny) $('cartModal').classList.remove('open');
+          if (!Object.values(state.cart).some(q => q > 0)) $('cartModal').classList.remove('open');
           else openCartModal();
         });
 
@@ -1818,11 +2091,11 @@
 
           const orderer = $('ordererInput').value.trim() || cfg.DEFAULT_ORDERER;
           const remark = $('orderRemarkInput').value.trim();
-          saveLocal(STORAGE_KEYS.orderer, orderer);
+          saveJSON(KEYS.orderer, orderer);
 
           const btn = $('submitOrderBtn');
           btn.disabled = true;
-          btn.textContent = '正在送往后厨...';
+          btn.textContent = '提交中...';
           try {
             const created = await createOrder({
               items,
@@ -1832,20 +2105,18 @@
               status: 'pending'
             });
             state.cart = {};
-            saveLocal(STORAGE_KEYS.cart, state.cart);
+            saveJSON(KEYS.cart, state.cart);
             $('orderRemarkInput').value = '';
             $('cartModal').classList.remove('open');
             renderAll();
-
             state.lastOrderShareText = buildShareText(created);
             $('successPreview').textContent = state.lastOrderShareText;
             $('successModal').classList.add('open');
           } catch (err) {
-            console.error(err);
-            showToast('下单失败：' + (err.message || err));
+            showToast('提交失败：' + (err.message || err));
           } finally {
             btn.disabled = false;
-            btn.textContent = '下单给谭大厨 🍳';
+            btn.textContent = '提交点菜';
           }
         };
 
@@ -1855,7 +2126,7 @@
           switchTab('orders');
         };
 
-        // Dish Form (Add/Edit)
+        // Chef Form
         renderFormCategoryPills();
         $('formCategoryPills').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-form-cat]');
@@ -1864,15 +2135,12 @@
           renderFormCategoryPills();
         });
 
-        document.querySelectorAll('.quick-tag').forEach(btn => {
-          btn.addEventListener('click', () => {
-            $('dishTagInput').value = btn.textContent.trim();
-          });
-        });
-
-        $('photoDropzone').onclick = () => $('dishPhotoInput').click();
-        $('changePhotoBtn').onclick = () => $('dishPhotoInput').click();
-        $('removePhotoBtn').onclick = () => {
+        $('photoBox').onclick = (e) => {
+          if (e.target === $('removePhotoBtn')) return;
+          $('dishPhotoInput').click();
+        };
+        $('removePhotoBtn').onclick = (e) => {
+          e.stopPropagation();
           state.pendingImageBlob = null;
           state.pendingImageDataUrl = '';
           state.keepExistingImageUrl = '';
@@ -1884,7 +2152,7 @@
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           try {
-            showToast('正在压缩图片...');
+            showToast('正在压缩照片...');
             const { blob, dataUrl } = await compressImage(file);
             state.pendingImageBlob = blob;
             state.pendingImageDataUrl = dataUrl;
@@ -1901,15 +2169,19 @@
 
         $('dishForm').addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (!state.isChef) {
+            openChefAuth();
+            return;
+          }
           const name = $('dishNameInput').value.trim();
           if (!name) {
-            showToast('请先填写菜名哦');
+            showToast('请填写菜名');
             return;
           }
           const btn = $('saveDishBtn');
           const oldText = btn.textContent;
           btn.disabled = true;
-          btn.textContent = '正在上传保存...';
+          btn.textContent = '保存中...';
           try {
             await saveDish({
               name,
@@ -1921,9 +2193,8 @@
             resetDishForm();
             renderAll();
             switchTab('menu');
-            showToast(wasEdit ? '菜品已更新 ✨' : `「${name}」已上架菜单 🎉`);
+            showToast(wasEdit ? '已更新菜品' : `「${name}」已上架`);
           } catch (err) {
-            console.error(err);
             showToast('保存失败：' + (err.message || err));
           } finally {
             btn.disabled = false;
@@ -1931,7 +2202,7 @@
           }
         });
 
-        // Orders Tab Actions
+        // Orders
         $('orderFilterPills').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-filter]');
           if (!btn) return;
@@ -1939,40 +2210,71 @@
           $('orderFilterPills').querySelectorAll('.select-pill').forEach(b => b.classList.toggle('active', b === btn));
           renderOrders();
         });
-
         $('refreshOrdersBtn').onclick = () => fetchAllData(false);
 
         $('orderList').addEventListener('click', async (e) => {
+          // Click dish name inside order to view recipe immediately!
+          const dishLink = e.target.closest('[data-open-dish]');
+          if (dishLink && dishLink.dataset.openDish) {
+            openDishDetail(dishLink.dataset.openDish);
+            return;
+          }
+
           const card = e.target.closest('.order-card');
           const btn = e.target.closest('[data-order-action]');
           if (!card || !btn) return;
           const id = card.dataset.orderId;
-          const action = btn.dataset.orderAction;
+          const act = btn.dataset.orderAction;
           const order = state.orders.find(o => o.id === id);
           if (!order) return;
 
-          if (action === 'copy') {
+          if (act === 'copy') {
             copyText(buildShareText(order));
-          } else if (action === 'toggle') {
+          } else if (act === 'reorder') {
+            let added = 0;
+            (order.items || []).forEach(it => {
+              const d = state.dishes.find(x => x.id === it.dish_id || x.name === it.name);
+              if (d) {
+                state.cart[d.id] = (state.cart[d.id] || 0) + (it.qty || 1);
+                added += (it.qty || 1);
+              }
+            });
+            if (added > 0) {
+              saveJSON(KEYS.cart, state.cart);
+              switchTab('menu');
+              renderAll();
+              openCartModal();
+            } else {
+              showToast('原订单里的菜品已不在当前菜单中');
+            }
+          } else if (act === 'toggle' && state.isChef) {
             try { await toggleOrderStatus(id); } catch (err) { showToast('更新失败：' + (err.message || err)); }
-          } else if (action === 'delete') {
-            if (!confirm('确定删除这条点菜记录吗？')) return;
+          } else if (act === 'delete' && state.isChef) {
+            if (!confirm('确定删除这条订单记录吗？')) return;
             try { await deleteOrder(id); } catch (err) { showToast('删除失败：' + (err.message || err)); }
           }
         });
 
-        // Close modals on backdrop tap
-        ['detailModal', 'cartModal', 'successModal'].forEach(id => {
+        // Close backdrops on outside tap
+        ['detailModal', 'cartModal', 'successModal', 'chefAuthModal', 'deleteConfirmModal'].forEach(id => {
           $(id).addEventListener('click', (e) => {
             if (e.target === $(id)) $(id).classList.remove('open');
           });
         });
+
+        // Auto silent sync when returning to the app on phone
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && state.mode === 'cloud') {
+            fetchAllData(true);
+          }
+        });
       }
 
       // Bootstrap
-      state.cart = loadLocal(STORAGE_KEYS.cart, {});
-      initPasscodeGate();
+      state.cart = loadJSON(KEYS.cart, {});
+      initFullSiteGate();
       initBackend();
+      initChefRole();
       bindEvents();
       fetchAllData(true);
     })();
