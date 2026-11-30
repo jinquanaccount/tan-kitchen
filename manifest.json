@@ -1,0 +1,17 @@
+{
+  "name": "谭大厨的私家厨房",
+  "short_name": "谭大厨厨房",
+  "description": "专属点菜小馆 · 上传拿手好菜、随时甜蜜点单",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF9F2",
+  "theme_color": "#E26D3D",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
