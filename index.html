@@ -1139,6 +1139,127 @@
       border: 1px solid var(--border);
     }
 
+    /* Structured Recipe Display */
+    .recipe-structured {
+      margin: 12px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .recipe-ing-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 12px;
+    }
+
+    .recipe-ing-row {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--surface-muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+      align-items: start;
+    }
+    .recipe-ing-row:last-child { border-bottom: none; }
+
+    .recipe-ing-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 0;
+      text-align: center;
+      border-radius: 6px;
+      margin-top: 1px;
+    }
+
+    .recipe-ing-val {
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .recipe-steps-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .recipe-steps-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .recipe-steps-body {
+      font-size: 14px;
+      color: var(--text);
+      white-space: pre-wrap;
+      line-height: 1.8;
+    }
+
+    .recipe-tips-bar {
+      background: #FFF7EB;
+      border: 1px solid #F2DFC2;
+      color: #7D5521;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    /* AI Recipe Bar inside Chef Form */
+    .recipe-form-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--surface-muted);
+    }
+
+    .recipe-form-head-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ai-recipe-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #F3C4B2;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .ai-recipe-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .recipe-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field textarea.compact-ta {
+      min-height: 62px;
+    }
+
     /* Fullscreen Lightbox */
     .lightbox {
       position: fixed;
@@ -1333,9 +1454,38 @@
             <div id="formCategoryPills" class="pill-group"></div>
           </div>
 
+          <div class="recipe-form-head">
+            <span class="recipe-form-head-title">菜谱配方（选填）</span>
+            <button id="aiRecipeBtn" type="button" class="ai-recipe-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+              <span id="aiRecipeBtnText">DeepSeek 查菜谱</span>
+            </button>
+          </div>
+
+          <div class="recipe-mini-grid">
+            <div class="field">
+              <label for="dishMainInput">主食材</label>
+              <input id="dishMainInput" type="text" placeholder="如：猪肋排 500g" />
+            </div>
+            <div class="field">
+              <label for="dishSideInput">配菜 / 辅料</label>
+              <input id="dishSideInput" type="text" placeholder="如：姜片、葱段、蒜" />
+            </div>
+          </div>
+
           <div class="field">
-            <label for="dishRecipeInput">菜谱 / 食材与做法（选填）</label>
-            <textarea id="dishRecipeInput" placeholder="记录所需食材和做法步骤，做菜时在订单里可直接点开查看"></textarea>
+            <label for="dishSeasoningInput">调料</label>
+            <textarea id="dishSeasoningInput" class="compact-ta" placeholder="如：冰糖 30g、陈醋 3勺、生抽 2勺、老抽 半勺、盐 少许"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="dishStepsInput">做法步骤</label>
+            <textarea id="dishStepsInput" placeholder="1. 焯水洗净&#10;2. 炒糖色上色&#10;3. 小火焖煮收汁"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="dishTipsInput">小贴士（选填）</label>
+            <input id="dishTipsInput" type="text" placeholder="如：最后收汁多翻动避免糊锅" />
           </div>
 
           <button id="saveDishBtn" type="submit" class="btn-primary">保存到菜单</button>
@@ -1655,6 +1805,120 @@
           };
           reader.readAsDataURL(file);
         });
+      }
+
+      // Structured Recipe Serialize / Parse (100% compatible with legacy plain text)
+      function composeRecipe({ main, side, seasonings, steps, tips }) {
+        const parts = [];
+        const add = (label, val) => {
+          const v = String(val || '').trim();
+          if (v) parts.push(`【${label}】\n${v}`);
+        };
+        add('主食材', main);
+        add('配菜辅料', side);
+        add('调料', seasonings);
+        add('做法步骤', steps);
+        add('小贴士', tips);
+        return parts.join('\n\n');
+      }
+
+      function parseRecipe(rawText) {
+        const text = String(rawText || '').trim();
+        const empty = { structured: false, main: '', side: '', seasonings: '', steps: '', tips: '' };
+        if (!text) return empty;
+        const headerRegex = /^【(主食材|配菜辅料|配菜|辅料|调料|做法步骤|做法|小贴士)】\s*$/gm;
+        const matches = [...text.matchAll(headerRegex)];
+        if (matches.length === 0) {
+          return { structured: false, main: '', side: '', seasonings: '', steps: text, tips: '' };
+        }
+        const out = { structured: true, main: '', side: '', seasonings: '', steps: '', tips: '' };
+        for (let i = 0; i < matches.length; i++) {
+          const label = matches[i][1];
+          const start = matches[i].index + matches[i][0].length;
+          const end = i + 1 < matches.length ? matches[i + 1].index : text.length;
+          const val = text.slice(start, end).trim();
+          if (label === '主食材') out.main = val;
+          else if (label === '配菜辅料' || label === '配菜' || label === '辅料') out.side = val;
+          else if (label === '调料') out.seasonings = val;
+          else if (label === '做法步骤' || label === '做法') out.steps = val;
+          else if (label === '小贴士') out.tips = val;
+        }
+        return out;
+      }
+
+      function recipeCardPreview(rawText) {
+        const parsed = parseRecipe(rawText);
+        if (!parsed.structured) return parsed.steps || '点击查看菜品详情';
+        const bits = [];
+        if (parsed.main) bits.push(`主料：${parsed.main}`);
+        if (parsed.side) bits.push(`配菜：${parsed.side}`);
+        if (parsed.seasonings) bits.push(`调料：${parsed.seasonings}`);
+        if (bits.length > 0) return bits.join(' · ');
+        return parsed.steps || '点击查看菜品详情';
+      }
+
+      function renderRecipeDetailHtml(rawText) {
+        const parsed = parseRecipe(rawText);
+        if (!parsed.structured) {
+          return `<div class="recipe-box">${escapeHtml(parsed.steps || '暂未填写菜谱说明')}</div>`;
+        }
+        const ingRows = [
+          ['主食材', parsed.main],
+          ['配菜', parsed.side],
+          ['调料', parsed.seasonings]
+        ].filter(([, v]) => Boolean(v));
+
+        const ingHtml = ingRows.length > 0
+          ? `<div class="recipe-ing-card">${ingRows.map(([k, v]) => `
+              <div class="recipe-ing-row">
+                <span class="recipe-ing-label">${k}</span>
+                <span class="recipe-ing-val">${escapeHtml(v)}</span>
+              </div>
+            `).join('')}</div>`
+          : '';
+
+        const stepsHtml = parsed.steps
+          ? `<div class="recipe-steps-card">
+              <div class="recipe-steps-title">做法步骤</div>
+              <div class="recipe-steps-body">${escapeHtml(parsed.steps)}</div>
+            </div>`
+          : '';
+
+        const tipsHtml = parsed.tips
+          ? `<div class="recipe-tips-bar">小贴士：${escapeHtml(parsed.tips)}</div>`
+          : '';
+
+        return `<div class="recipe-structured">${ingHtml}${stepsHtml}${tipsHtml}</div>`;
+      }
+
+      async function fetchDeepSeekRecipe(dishName) {
+        if (state.mode !== 'cloud' || !cfg.SUPABASE_URL) {
+          throw new Error('请先配置好 Supabase 云端服务后再使用 AI 查菜谱');
+        }
+        const url = `${cfg.SUPABASE_URL.replace(/\/+$/, '')}/functions/v1/generate-recipe`;
+        const passcode = localStorage.getItem(KEYS.chefToken) || String(cfg.CHEF_PASSCODE || '').trim();
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': cfg.SUPABASE_ANON_KEY.trim(),
+            'Authorization': `Bearer ${cfg.SUPABASE_ANON_KEY.trim()}`
+          },
+          body: JSON.stringify({
+            dishName,
+            passcode,
+            categories: cfg.CATEGORIES
+          })
+        });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          throw new Error(data.error || data.message || `请求失败 (${res.status})，请检查云函数是否已部署`);
+        }
+        if (!data.recipe) {
+          throw new Error('未返回有效菜谱内容');
+        }
+        return data.recipe;
       }
 
       // Role Management (Guest default, Chef unlocked by passcode)
@@ -2077,7 +2341,7 @@
                     <h3 class="dish-name">${escapeHtml(d.name)}</h3>
                     ${d.tag ? `<span class="dish-tag">${escapeHtml(d.tag)}</span>` : ''}
                   </div>
-                  <p class="dish-desc">${escapeHtml(d.recipe || '点击查看菜品详情')}</p>
+                  <p class="dish-desc">${escapeHtml(recipeCardPreview(d.recipe))}</p>
                 </div>
                 <div class="dish-bottom">
                   <span class="dish-cat-label">${escapeHtml(d.category)}</span>
@@ -2391,7 +2655,7 @@
               ${d.tag ? `<span class="dish-tag">${escapeHtml(d.tag)}</span>` : ''}
             </div>
           </div>
-          <div class="recipe-box">${escapeHtml(d.recipe || '暂未填写菜谱说明')}</div>
+          ${renderRecipeDetailHtml(d.recipe)}
           <div style="display:flex;gap:8px;">
             <button id="detailAddCart" class="btn-primary" type="button" style="flex:1;">加入今日菜单</button>
             ${chefButtons}
@@ -2498,7 +2762,12 @@
         $('cancelEditBtn').style.display = 'inline-block';
         $('dishNameInput').value = d.name || '';
         $('dishTagInput').value = d.tag || '';
-        $('dishRecipeInput').value = d.recipe || '';
+        const parsed = parseRecipe(d.recipe || '');
+        $('dishMainInput').value = parsed.main;
+        $('dishSideInput').value = parsed.side;
+        $('dishSeasoningInput').value = parsed.seasonings;
+        $('dishStepsInput').value = parsed.steps;
+        $('dishTipsInput').value = parsed.tips;
         formSelectedCategory = d.category || cfg.CATEGORIES[0];
         renderFormCategoryPills();
         updatePhotoPreview(d.image_url || '');
@@ -2771,6 +3040,54 @@
           switchTab('menu');
         };
 
+        // DeepSeek AI Recipe Lookup (via Supabase Edge Function)
+        $('aiRecipeBtn').onclick = async () => {
+          if (!state.isChef) {
+            openChefAuth();
+            return;
+          }
+          const dishName = $('dishNameInput').value.trim();
+          if (!dishName) {
+            showToast('请先输入菜名，再查菜谱');
+            $('dishNameInput').focus();
+            return;
+          }
+          const hasExisting = Boolean(
+            $('dishMainInput').value.trim() ||
+            $('dishSideInput').value.trim() ||
+            $('dishSeasoningInput').value.trim() ||
+            $('dishStepsInput').value.trim()
+          );
+          if (hasExisting && !confirm(`要用 DeepSeek 查询「${dishName}」的菜谱替换当前已填内容吗？`)) {
+            return;
+          }
+          const btn = $('aiRecipeBtn');
+          const txt = $('aiRecipeBtnText');
+          btn.disabled = true;
+          txt.textContent = '查询中...';
+          try {
+            const r = await fetchDeepSeekRecipe(dishName);
+            $('dishMainInput').value = r.main_ingredients || '';
+            $('dishSideInput').value = r.side_ingredients || '';
+            $('dishSeasoningInput').value = r.seasonings || '';
+            $('dishStepsInput').value = r.steps || '';
+            $('dishTipsInput').value = r.tips || '';
+            if (!$('dishTagInput').value.trim() && r.tag) {
+              $('dishTagInput').value = String(r.tag).slice(0, 14);
+            }
+            if (!state.editingDishId && r.category && cfg.CATEGORIES.includes(r.category)) {
+              formSelectedCategory = r.category;
+              renderFormCategoryPills();
+            }
+            showToast('菜谱已自动填入，可按口味微调后保存');
+          } catch (err) {
+            showToast(err.message || '查询失败，请稍后重试');
+          } finally {
+            btn.disabled = false;
+            txt.textContent = 'DeepSeek 查菜谱';
+          }
+        };
+
         $('dishForm').addEventListener('submit', async (e) => {
           e.preventDefault();
           if (!state.isChef) {
@@ -2782,6 +3099,13 @@
             showToast('请填写菜名');
             return;
           }
+          const recipeText = composeRecipe({
+            main: $('dishMainInput').value,
+            side: $('dishSideInput').value,
+            seasonings: $('dishSeasoningInput').value,
+            steps: $('dishStepsInput').value,
+            tips: $('dishTipsInput').value
+          });
           const btn = $('saveDishBtn');
           const oldText = btn.textContent;
           btn.disabled = true;
@@ -2791,7 +3115,7 @@
               name,
               category: formSelectedCategory,
               tag: $('dishTagInput').value.trim(),
-              recipe: $('dishRecipeInput').value.trim()
+              recipe: recipeText
             });
             const wasEdit = Boolean(state.editingDishId);
             resetDishForm();
