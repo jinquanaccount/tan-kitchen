@@ -1722,6 +1722,27 @@
     </div>
   </div>
 
+  <!-- Import Shared Dish to My Kitchen Dialog -->
+  <div id="importDishModal" class="modal-backdrop center">
+    <div class="dialog">
+      <h3 style="margin:0 0 4px;font-size:16.5px;">收到我的厨房</h3>
+      <p id="importDishDesc" style="margin:0 0 12px;font-size:12.5px;color:var(--text-sub);line-height:1.5;"></p>
+      <div id="myKitchenQuickPills" class="pill-group" style="margin-bottom:10px;display:none;"></div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="importTargetKitchen">我的厨房代号</label>
+        <input id="importTargetKitchen" type="text" placeholder="如：wang 或 tan" maxlength="24" />
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="importTargetPass">该厨房大厨口令</label>
+        <input id="importTargetPass" type="password" placeholder="输入对应大厨口令" maxlength="24" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="importDishCancel" class="btn-ghost" type="button" style="flex:1;padding:10px;">取消</button>
+        <button id="importDishConfirm" class="btn-primary" type="button" style="flex:1;padding:10px;">确认导入</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Image Lightbox -->
   <div id="lightbox" class="lightbox">
     <img id="lightboxImg" alt="大图预览" />
@@ -1746,7 +1767,9 @@
       }, window.KITCHEN_CONFIG || {});
 
       const DEFAULT_KITCHEN_ID = String(cfg.DEFAULT_KITCHEN_ID || 'tan').trim().toLowerCase();
-      const rawUrlKitchen = new URLSearchParams(window.location.search).get('k');
+      const urlParams = new URLSearchParams(window.location.search);
+      const rawUrlKitchen = urlParams.get('k');
+      const SHARED_DISH_ID = (urlParams.get('dish') || '').trim();
       const KITCHEN_ID = (rawUrlKitchen || DEFAULT_KITCHEN_ID).trim().toLowerCase();
       const IS_OWNER_KITCHEN = KITCHEN_ID === DEFAULT_KITCHEN_ID;
 
@@ -1759,13 +1782,16 @@
         cart: `tk_${KITCHEN_ID}_cart_v3`,
         orderer: 'tk_orderer_v2',
         deviceId: 'tk_device_id_v2',
-        chefToken: `tk_${KITCHEN_ID}_chef_v3`
+        chefToken: `tk_${KITCHEN_ID}_chef_v3`,
+        myChefKitchens: 'tk_my_chef_kitchens_v1'
       };
 
       const state = {
         mode: 'local',
         sb: null,
         multiKitchenReady: true,
+        sharedDishHandled: false,
+        pendingImportDish: null,
         kitchen: {
           id: KITCHEN_ID,
           name: IS_OWNER_KITCHEN ? cfg.KITCHEN_NAME : '私家厨房',
@@ -1894,6 +1920,12 @@
         const path = extractStoragePath(url);
         if (!path) return;
         try {
+          // Only remove file from storage if no other dish (e.g. shared copy in another kitchen) still references it
+          const { count } = await state.sb
+            .from('dishes')
+            .select('id', { count: 'exact', head: true })
+            .eq('image_url', url);
+          if (count && count > 0) return;
           await state.sb.storage.from('dish-images').remove([path]);
         } catch (err) {
           console.warn('清理旧图失败（可忽略）:', err);
@@ -2060,6 +2092,24 @@
         return id === DEFAULT_KITCHEN_ID ? base : `${base}?k=${encodeURIComponent(id)}`;
       }
 
+      function getDishShareUrl(dish) {
+        const kId = (dish.kitchen_id || KITCHEN_ID || DEFAULT_KITCHEN_ID).toLowerCase();
+        const kUrl = getKitchenUrl(kId);
+        const sep = kUrl.includes('?') ? '&' : '?';
+        return `${kUrl}${sep}dish=${encodeURIComponent(dish.id)}`;
+      }
+
+      function rememberMyChefKitchen(id, name, passcode) {
+        if (!id || !passcode) return;
+        const all = loadJSON(KEYS.myChefKitchens, {});
+        all[id] = { id, name: name || id, passcode };
+        saveJSON(KEYS.myChefKitchens, all);
+      }
+
+      function getMyChefKitchens() {
+        return Object.values(loadJSON(KEYS.myChefKitchens, {}));
+      }
+
       function applyKitchenBranding() {
         const kName = state.kitchen.name || cfg.KITCHEN_NAME;
         const kSub = state.kitchen.subtitle || cfg.KITCHEN_SUBTITLE;
@@ -2169,6 +2219,10 @@
             state.loading = false;
             renderAll();
             if (!silent) showToast('已同步最新数据');
+            if (SHARED_DISH_ID && !state.sharedDishHandled) {
+              state.sharedDishHandled = true;
+              openSharedDishFromUrl(SHARED_DISH_ID);
+            }
           } catch (err) {
             state.loading = false;
             renderAll();
@@ -2825,15 +2879,63 @@
         }
       }
 
-      // Dish Detail Sheet (Guest sees read-only + Add; Chef also sees Edit & Safe Delete)
-      function openDishDetail(dishId) {
-        const d = state.dishes.find(x => x.id === dishId);
+      async function openSharedDishFromUrl(dishId) {
+        let dish = state.dishes.find(d => d.id === dishId);
+        if (!dish && state.mode === 'cloud') {
+          try {
+            const { data } = await state.sb.from('dishes').select('*').eq('id', dishId).maybeSingle();
+            if (data) dish = data;
+          } catch {}
+        }
+        if (dish) {
+          openDishDetail(dish, true);
+          // Remove dish param from URL so refreshing won't repeatedly pop up the sheet
+          try {
+            const cleanUrl = getKitchenUrl(KITCHEN_ID);
+            window.history.replaceState({}, '', cleanUrl);
+          } catch {}
+        } else {
+          showToast('分享的菜谱不存在或已被删除');
+        }
+      }
+
+      function openImportDishDialog(dish) {
+        state.pendingImportDish = dish;
+        $('importDishDesc').textContent = `将「${dish.name}」的完整配料与做法复制一份到你自己的厨房（独立保存，可自由修改）。`;
+        const myKitchens = getMyChefKitchens().filter(k => k.id !== (dish.kitchen_id || KITCHEN_ID));
+        const pillsEl = $('myKitchenQuickPills');
+        if (myKitchens.length > 0) {
+          pillsEl.style.display = 'flex';
+          pillsEl.innerHTML = myKitchens.map(k => `
+            <button type="button" class="select-pill" data-pick-my-k="${escapeHtml(k.id)}">${escapeHtml(k.name)} (${escapeHtml(k.id)})</button>
+          `).join('');
+          $('importTargetKitchen').value = myKitchens[0].id;
+          $('importTargetPass').value = myKitchens[0].passcode;
+        } else {
+          pillsEl.style.display = 'none';
+          pillsEl.innerHTML = '';
+          $('importTargetKitchen').value = '';
+          $('importTargetPass').value = '';
+        }
+        $('importDishModal').classList.add('open');
+      }
+
+      // Dish Detail Sheet (supports dishId string OR dish object directly for cross-kitchen share)
+      function openDishDetail(dishOrId, fromShare = false) {
+        const d = typeof dishOrId === 'string'
+          ? state.dishes.find(x => x.id === dishOrId)
+          : dishOrId;
         if (!d) return;
+        const isCurrentKitchenDish = !d.kitchen_id || d.kitchen_id === KITCHEN_ID;
+        const canOrderHere = isCurrentKitchenDish && state.dishes.some(x => x.id === d.id);
+        const showChefControls = state.isChef && isCurrentKitchenDish;
+        const showSaveToMyKitchen = state.mode === 'cloud' && state.multiKitchenReady && (fromShare || !showChefControls || getMyChefKitchens().some(k => k.id !== KITCHEN_ID));
+
         const cover = d.image_url
           ? `<img id="detailCoverImg" class="detail-cover" src="${escapeHtml(d.image_url)}" alt="${escapeHtml(d.name)}" />`
           : '';
 
-        const chefButtons = state.isChef
+        const chefButtons = showChefControls
           ? `<button id="detailEdit" class="btn-soft" type="button">编辑</button>
              <button id="detailDelete" class="btn-danger" type="button">删除</button>`
           : '';
@@ -2848,9 +2950,14 @@
             </div>
           </div>
           ${renderRecipeDetailHtml(d.recipe)}
-          <div style="display:flex;gap:8px;">
-            <button id="detailAddCart" class="btn-primary" type="button" style="flex:1;">加入今日菜单</button>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            ${canOrderHere ? `<button id="detailAddCart" class="btn-primary" type="button" style="flex:1;">加入今日菜单</button>` : ''}
+            ${!canOrderHere && showSaveToMyKitchen ? `<button id="detailImport" class="btn-primary" type="button" style="flex:1;">收到我的厨房</button>` : ''}
             ${chefButtons}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="detailShare" class="btn-ghost" type="button" style="flex:1;padding:9px;">分享菜谱给好友</button>
+            ${canOrderHere && showSaveToMyKitchen ? `<button id="detailImport" class="btn-ghost" type="button" style="flex:1;padding:9px;">收到我的厨房</button>` : ''}
           </div>
         `;
 
@@ -2863,13 +2970,25 @@
           };
         }
 
-        $('detailAddCart').onclick = () => {
-          changeCart(d.id, 1);
-          $('detailModal').classList.remove('open');
-          showToast(`已加入「${d.name}」`);
+        if ($('detailAddCart')) {
+          $('detailAddCart').onclick = () => {
+            changeCart(d.id, 1);
+            $('detailModal').classList.remove('open');
+            showToast(`已加入「${d.name}」`);
+          };
+        }
+
+        $('detailShare').onclick = () => {
+          const shareUrl = getDishShareUrl(d);
+          const msg = `【${state.kitchen.name} · 分享菜谱】${d.name}\n点开查看完整配料与做法（可一键收到自己的厨房）：\n${shareUrl}`;
+          copyText(msg);
         };
 
-        if (state.isChef) {
+        if ($('detailImport')) {
+          $('detailImport').onclick = () => openImportDishDialog(d);
+        }
+
+        if (showChefControls) {
           $('detailEdit').onclick = () => {
             $('detailModal').classList.remove('open');
             startEditDish(d);
@@ -3085,6 +3204,7 @@
           const expected = getExpectedChefPasscode();
           if (expected && input === expected) {
             localStorage.setItem(KEYS.chefToken, expected);
+            rememberMyChefKitchen(KITCHEN_ID, state.kitchen.name, expected);
             state.isChef = true;
             $('chefAuthModal').classList.remove('open');
             applyChefUI();
@@ -3587,8 +3707,83 @@
           }
         });
 
+        // Import Shared Dish Events
+        $('myKitchenQuickPills').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-my-k]');
+          if (!btn) return;
+          const k = getMyChefKitchens().find(x => x.id === btn.dataset.pickMyK);
+          if (k) {
+            $('importTargetKitchen').value = k.id;
+            $('importTargetPass').value = k.passcode;
+          }
+        });
+        $('importDishCancel').onclick = () => {
+          state.pendingImportDish = null;
+          $('importDishModal').classList.remove('open');
+        };
+        $('importDishConfirm').onclick = async () => {
+          const dish = state.pendingImportDish;
+          if (!dish) return;
+          const targetId = $('importTargetKitchen').value.trim().toLowerCase();
+          const pass = $('importTargetPass').value.trim();
+          if (!targetId || !pass) {
+            showToast('请填写厨房代号和大厨口令');
+            return;
+          }
+          const btn = $('importDishConfirm');
+          btn.disabled = true;
+          btn.textContent = '导入中...';
+          try {
+            const { data: k, error: kErr } = await state.sb
+              .from('kitchens')
+              .select('*')
+              .eq('id', targetId)
+              .maybeSingle();
+            if (kErr) throw kErr;
+            if (!k) throw new Error(`未找到代号为「${targetId}」的厨房`);
+            if (String(k.chef_passcode || '').trim() !== pass) {
+              throw new Error('大厨口令不正确');
+            }
+            rememberMyChefKitchen(k.id, k.name, pass);
+
+            // Check duplicate dish name in target kitchen
+            const { data: dup } = await state.sb
+              .from('dishes')
+              .select('id')
+              .eq('kitchen_id', targetId)
+              .eq('name', dish.name)
+              .limit(1);
+            if (dup && dup.length > 0 && !confirm(`「${k.name}」里已有同名菜「${dish.name}」，还要再复制一份吗？`)) {
+              return;
+            }
+
+            const { error: insErr } = await state.sb.from('dishes').insert([{
+              kitchen_id: targetId,
+              name: dish.name,
+              category: dish.category || cfg.CATEGORIES[0],
+              tag: dish.tag || '',
+              recipe: dish.recipe || '',
+              image_url: dish.image_url || ''
+            }]);
+            if (insErr) throw insErr;
+
+            $('importDishModal').classList.remove('open');
+            $('detailModal').classList.remove('open');
+            state.pendingImportDish = null;
+            if (targetId === KITCHEN_ID) {
+              await fetchAllData(true);
+            }
+            showToast(`已收到「${k.name}」`);
+          } catch (err) {
+            showToast(err.message || '导入失败');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '确认导入';
+          }
+        };
+
         // Close backdrops on outside tap
-        ['detailModal', 'cartModal', 'successModal', 'chefAuthModal', 'deleteConfirmModal', 'kitchensModal'].forEach(id => {
+        ['detailModal', 'cartModal', 'successModal', 'chefAuthModal', 'deleteConfirmModal', 'kitchensModal', 'importDishModal'].forEach(id => {
           $(id).addEventListener('click', (e) => {
             if (e.target === $(id)) $(id).classList.remove('open');
           });
