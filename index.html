@@ -827,6 +827,13 @@
       border-radius: 999px;
     }
 
+    .summary-row-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .summary-qty {
       font-size: 15px;
       font-weight: 800;
@@ -835,15 +842,156 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .serve-dish-btn {
+      border: 1px solid #F3C4B2;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .serve-dish-btn:active {
+      background: var(--primary);
+      color: #FFF;
+    }
+
+    .remove-dish-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .remove-dish-btn:hover, .remove-dish-btn:active {
+      border-color: #F3C9C9;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .compact-item-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      margin: 2px 4px 2px 0;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .compact-item-chip.done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+    .compact-item-del {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1;
+      padding: 0 1px;
+      cursor: pointer;
+    }
+    .compact-item-del:hover, .compact-item-del:active {
+      color: var(--danger);
+    }
+
     .sub-section-label {
       font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
-      margin: 4px 2px 10px;
+      margin: 4px 2px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
     }
+
+    /* Ultra-compact Order Details Box */
+    .compact-orders-card {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 2px 12px;
+    }
+
+    .compact-order-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--surface-muted);
+      font-size: 12.5px;
+    }
+    .compact-order-row:last-child { border-bottom: none; }
+
+    .compact-order-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .compact-order-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .compact-order-time {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .compact-order-items {
+      color: var(--text-sub);
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    .compact-item-done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .compact-order-ops {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .link-op {
+      border: none;
+      background: transparent;
+      padding: 2px 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .link-op:hover, .link-op:active { color: var(--text); }
+    .link-op.danger { color: #C96B6B; }
+    .link-op.danger:hover { color: var(--danger); }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -1336,6 +1484,7 @@
         orders: [],
         cart: {},
         orderFilter: 'pending',
+        showOrderDetails: true,
         editingDishId: null,
         pendingImageBlob: null,
         pendingImageDataUrl: '',
@@ -1648,13 +1797,22 @@
         const target = state.orders.find(o => o.id === orderId);
         if (!target) return;
         const nextStatus = target.status === 'done' ? 'pending' : 'done';
+        const nextItems = (Array.isArray(target.items) ? target.items : []).map(it => ({
+          ...it,
+          done: nextStatus === 'done'
+        }));
         if (state.mode === 'cloud') {
-          const { error } = await state.sb.from('orders').update({ status: nextStatus }).eq('id', orderId);
+          const { error } = await state.sb
+            .from('orders')
+            .update({ status: nextStatus, items: nextItems })
+            .eq('id', orderId);
           if (error) throw error;
           target.status = nextStatus;
+          target.items = nextItems;
           saveJSON(KEYS.cacheOrders, state.orders);
         } else {
           target.status = nextStatus;
+          target.items = nextItems;
           saveJSON(KEYS.localOrders, state.orders);
         }
         renderOrders();
@@ -1662,18 +1820,147 @@
         showToast(nextStatus === 'done' ? '已标记为上菜' : '已改回待做');
       }
 
-      async function markAllPendingDone() {
-        const pendingIds = state.orders.filter(o => o.status !== 'done').map(o => o.id);
-        if (pendingIds.length === 0) return;
+      async function serveDishGroup(dishName, tasteKey) {
+        const affected = [];
+        state.orders.forEach(o => {
+          if (o.status === 'done') return;
+          const oTasteKey = normalizeTaste(o.remark).key;
+          if (oTasteKey !== tasteKey) return;
+          const items = Array.isArray(o.items) ? o.items : [];
+          let changed = false;
+          const nextItems = items.map(it => {
+            if (!it.done && String(it.name || '').trim() === dishName) {
+              changed = true;
+              return { ...it, done: true };
+            }
+            return it;
+          });
+          if (changed) {
+            const allDone = nextItems.length > 0 && nextItems.every(it => Boolean(it.done));
+            affected.push({ order: o, nextItems, nextStatus: allDone ? 'done' : 'pending' });
+          }
+        });
+        if (affected.length === 0) return;
+
         if (state.mode === 'cloud') {
-          const { error } = await state.sb.from('orders').update({ status: 'done' }).in('id', pendingIds);
-          if (error) throw error;
-          state.orders.forEach(o => { if (pendingIds.includes(o.id)) o.status = 'done'; });
-          saveJSON(KEYS.cacheOrders, state.orders);
-        } else {
-          state.orders.forEach(o => { if (pendingIds.includes(o.id)) o.status = 'done'; });
-          saveJSON(KEYS.localOrders, state.orders);
+          await Promise.all(affected.map(async ({ order, nextItems, nextStatus }) => {
+            const { error } = await state.sb
+              .from('orders')
+              .update({ items: nextItems, status: nextStatus })
+              .eq('id', order.id);
+            if (error) throw error;
+          }));
         }
+        affected.forEach(({ order, nextItems, nextStatus }) => {
+          order.items = nextItems;
+          order.status = nextStatus;
+        });
+        if (state.mode === 'cloud') saveJSON(KEYS.cacheOrders, state.orders);
+        else saveJSON(KEYS.localOrders, state.orders);
+
+        renderOrders();
+        updatePendingBadge();
+        showToast(`「${dishName}」已上菜`);
+      }
+
+      async function removeDishGroup(dishName, tasteKey) {
+        const toDeleteIds = [];
+        const toUpdate = [];
+        state.orders.forEach(o => {
+          if (o.status === 'done') return;
+          if (normalizeTaste(o.remark).key !== tasteKey) return;
+          const items = Array.isArray(o.items) ? o.items : [];
+          const nextItems = items.filter(it => !(!it.done && String(it.name || '').trim() === dishName));
+          if (nextItems.length === items.length) return;
+          if (nextItems.length === 0) {
+            toDeleteIds.push(o.id);
+          } else {
+            const allDone = nextItems.every(it => Boolean(it.done));
+            toUpdate.push({ order: o, nextItems, nextStatus: allDone ? 'done' : 'pending' });
+          }
+        });
+        if (toDeleteIds.length === 0 && toUpdate.length === 0) return;
+
+        if (state.mode === 'cloud') {
+          await Promise.all([
+            ...toDeleteIds.map(async (id) => {
+              const { error } = await state.sb.from('orders').delete().eq('id', id);
+              if (error) throw error;
+            }),
+            ...toUpdate.map(async ({ order, nextItems, nextStatus }) => {
+              const { error } = await state.sb
+                .from('orders')
+                .update({ items: nextItems, status: nextStatus })
+                .eq('id', order.id);
+              if (error) throw error;
+            })
+          ]);
+        }
+        toUpdate.forEach(({ order, nextItems, nextStatus }) => {
+          order.items = nextItems;
+          order.status = nextStatus;
+        });
+        if (toDeleteIds.length > 0) {
+          state.orders = state.orders.filter(o => !toDeleteIds.includes(o.id));
+        }
+        if (state.mode === 'cloud') saveJSON(KEYS.cacheOrders, state.orders);
+        else saveJSON(KEYS.localOrders, state.orders);
+        renderOrders();
+        updatePendingBadge();
+        showToast(`已移除待做「${dishName}」`);
+      }
+
+      async function removeOrderItem(orderId, itemIndex) {
+        const o = state.orders.find(x => x.id === orderId);
+        if (!o) return;
+        const items = Array.isArray(o.items) ? o.items : [];
+        if (itemIndex < 0 || itemIndex >= items.length) return;
+        const removedName = items[itemIndex].name || '该菜品';
+        const nextItems = items.filter((_, idx) => idx !== itemIndex);
+
+        if (nextItems.length === 0) {
+          await deleteOrder(orderId);
+          return;
+        }
+        const nextStatus = nextItems.every(it => Boolean(it.done)) ? 'done' : 'pending';
+        if (state.mode === 'cloud') {
+          const { error } = await state.sb
+            .from('orders')
+            .update({ items: nextItems, status: nextStatus })
+            .eq('id', orderId);
+          if (error) throw error;
+        }
+        o.items = nextItems;
+        o.status = nextStatus;
+        if (state.mode === 'cloud') saveJSON(KEYS.cacheOrders, state.orders);
+        else saveJSON(KEYS.localOrders, state.orders);
+        renderOrders();
+        updatePendingBadge();
+        showToast(`已从该单移除「${removedName}」`);
+      }
+
+      async function markAllPendingDone() {
+        const pendingOrders = state.orders.filter(o => o.status !== 'done');
+        if (pendingOrders.length === 0) return;
+        const updates = pendingOrders.map(o => ({
+          order: o,
+          nextItems: (Array.isArray(o.items) ? o.items : []).map(it => ({ ...it, done: true }))
+        }));
+        if (state.mode === 'cloud') {
+          await Promise.all(updates.map(async ({ order, nextItems }) => {
+            const { error } = await state.sb
+              .from('orders')
+              .update({ status: 'done', items: nextItems })
+              .eq('id', order.id);
+            if (error) throw error;
+          }));
+        }
+        updates.forEach(({ order, nextItems }) => {
+          order.items = nextItems;
+          order.status = 'done';
+        });
+        if (state.mode === 'cloud') saveJSON(KEYS.cacheOrders, state.orders);
+        else saveJSON(KEYS.localOrders, state.orders);
         renderOrders();
         updatePendingBadge();
         showToast('全部待做已标记上菜');
@@ -1828,6 +2115,7 @@
           const dinerName = (nameMap && nameMap.get(o.id)) || cleanOrdererLabel(o.orderer);
           const items = Array.isArray(o.items) ? o.items : [];
           items.forEach(it => {
+            if (it.done) return;
             const name = String(it.name || '').trim();
             if (!name) return;
             const qty = Number(it.qty) || 1;
@@ -1840,6 +2128,7 @@
               map.set(groupKey, {
                 dish_id: it.dish_id || '',
                 name,
+                tasteKey: taste.key,
                 tasteDisplay: taste.display,
                 qty,
                 diners: { [dinerName]: qty }
@@ -1905,6 +2194,34 @@
         `;
       }
 
+      function renderCompactOrderRow(o, displayOrderer) {
+        const items = Array.isArray(o.items) ? o.items : [];
+        const who = displayOrderer || cleanOrdererLabel(o.orderer);
+        const itemsHtml = items.map((it, idx) => `
+          <span class="compact-item-chip ${it.done ? 'done' : ''}">
+            <span>${escapeHtml(it.name)}×${it.qty}</span>
+            ${state.isChef ? `<button type="button" class="compact-item-del" data-remove-item-order="${escapeHtml(o.id)}" data-remove-item-idx="${idx}" data-remove-item-name="${escapeHtml(it.name)}" aria-label="移除该菜">×</button>` : ''}
+          </span>
+        `).join('');
+        const remarkPart = o.remark ? `<span style="color:var(--text-muted);font-size:11.5px;margin-left:4px;">${escapeHtml(o.remark)}</span>` : '';
+        return `
+          <div class="compact-order-row" data-order-id="${escapeHtml(o.id)}">
+            <div class="compact-order-main">
+              <div class="compact-order-top">
+                <span>${escapeHtml(who)}</span>
+                <span class="compact-order-time">${formatTime(o.created_at)}</span>
+                ${remarkPart}
+              </div>
+              <div class="compact-order-items">${itemsHtml}</div>
+            </div>
+            <div class="compact-order-ops">
+              <button type="button" class="link-op" data-order-action="reorder">再来</button>
+              ${state.isChef ? `<button type="button" class="link-op danger" data-order-action="delete">整单删</button>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
       function renderOrders() {
         const list = state.orders.filter(o =>
           state.orderFilter === 'pending' ? o.status !== 'done' : o.status === 'done'
@@ -1947,7 +2264,11 @@
                         </div>
                         ${dinersText ? `<div class="summary-diners">${escapeHtml(dinersText)}</div>` : ''}
                       </div>
-                      <span class="summary-qty">× ${r.qty}</span>
+                      <div class="summary-row-right">
+                        <span class="summary-qty">× ${r.qty}</span>
+                        ${state.isChef ? `<button type="button" class="serve-dish-btn" data-serve-name="${escapeHtml(r.name)}" data-serve-taste="${escapeHtml(r.tasteKey)}">上菜</button>` : ''}
+                        ${state.isChef ? `<button type="button" class="remove-dish-btn" data-remove-dish-name="${escapeHtml(r.name)}" data-remove-dish-taste="${escapeHtml(r.tasteKey)}" title="删除待做该菜" aria-label="删除">×</button>` : ''}
+                      </div>
                     </li>`;
                 }).join('')}
               </ul>
@@ -1956,11 +2277,13 @@
                 ${state.isChef ? `<button type="button" class="btn-dark" data-summary-action="mark-all-done">全部已上菜</button>` : ''}
               </div>
             </section>
-            <div class="sub-section-label">
+            <div class="sub-section-label" data-summary-action="toggle-details">
               <span>点单明细（${list.length} 笔）</span>
+              <span>${state.showOrderDetails ? '收起 ▴' : '展开 ▾'}</span>
             </div>
+            ${state.showOrderDetails ? `<div class="compact-orders-card">${list.map(o => renderCompactOrderRow(o, nameMap.get(o.id))).join('')}</div>` : ''}
           `;
-          $('orderList').innerHTML = summaryHtml + list.map(o => renderOrderCard(o, nameMap.get(o.id))).join('');
+          $('orderList').innerHTML = summaryHtml;
           return;
         }
 
@@ -1968,7 +2291,13 @@
       }
 
       function updatePendingBadge() {
-        const count = state.orders.filter(o => o.status !== 'done').length;
+        let count = 0;
+        state.orders.forEach(o => {
+          if (o.status === 'done') return;
+          (Array.isArray(o.items) ? o.items : []).forEach(it => {
+            if (!it.done) count += (Number(it.qty) || 1);
+          });
+        });
         const dot = $('pendingNavDot');
         if (count > 0) {
           dot.textContent = count > 99 ? '99+' : count;
@@ -2474,22 +2803,73 @@
             return;
           }
 
+          // Per-dish serve button in summary (Chef only)
+          const serveBtn = e.target.closest('[data-serve-name]');
+          if (serveBtn && state.isChef) {
+            const dishName = serveBtn.dataset.serveName;
+            const tasteKey = serveBtn.dataset.serveTaste || '';
+            serveBtn.disabled = true;
+            try {
+              await serveDishGroup(dishName, tasteKey);
+            } catch (err) {
+              showToast('更新失败：' + (err.message || err));
+            } finally {
+              serveBtn.disabled = false;
+            }
+            return;
+          }
+
+          // Per-dish remove button in summary (Chef only)
+          const removeDishBtn = e.target.closest('[data-remove-dish-name]');
+          if (removeDishBtn && state.isChef) {
+            const dishName = removeDishBtn.dataset.removeDishName;
+            const tasteKey = removeDishBtn.dataset.removeDishTaste || '';
+            if (!confirm(`确定从待做中删除「${dishName}」吗？`)) return;
+            removeDishBtn.disabled = true;
+            try {
+              await removeDishGroup(dishName, tasteKey);
+            } catch (err) {
+              showToast('删除失败：' + (err.message || err));
+            } finally {
+              removeDishBtn.disabled = false;
+            }
+            return;
+          }
+
+          // Single item remove button inside compact order detail (Chef only)
+          const removeItemBtn = e.target.closest('[data-remove-item-order]');
+          if (removeItemBtn && state.isChef) {
+            const orderId = removeItemBtn.dataset.removeItemOrder;
+            const idx = Number(removeItemBtn.dataset.removeItemIdx);
+            const itemName = removeItemBtn.dataset.removeItemName || '这道菜';
+            if (!confirm(`确定从该点单中移除「${itemName}」吗？`)) return;
+            try {
+              await removeOrderItem(orderId, idx);
+            } catch (err) {
+              showToast('移除失败：' + (err.message || err));
+            }
+            return;
+          }
+
           // Summary actions
           const sumBtn = e.target.closest('[data-summary-action]');
           if (sumBtn) {
             const sumAct = sumBtn.dataset.summaryAction;
             const pendingOrders = state.orders.filter(o => o.status !== 'done');
-            if (sumAct === 'copy-summary') {
+            if (sumAct === 'toggle-details') {
+              state.showOrderDetails = !state.showOrderDetails;
+              renderOrders();
+            } else if (sumAct === 'copy-summary') {
               const nameMap = buildOrdererDisplayMap(pendingOrders);
               copyText(buildSummaryShareText(aggregatePendingDishes(pendingOrders, nameMap)));
             } else if (sumAct === 'mark-all-done' && state.isChef) {
-              if (!confirm(`确定将当前 ${pendingOrders.length} 笔待做全部标记为已上菜吗？`)) return;
+              if (!confirm(`确定将当前全部待做菜品标记为已上菜吗？`)) return;
               try { await markAllPendingDone(); } catch (err) { showToast('更新失败：' + (err.message || err)); }
             }
             return;
           }
 
-          const card = e.target.closest('.order-card');
+          const card = e.target.closest('[data-order-id]');
           const btn = e.target.closest('[data-order-action]');
           if (!card || !btn) return;
           const id = card.dataset.orderId;
