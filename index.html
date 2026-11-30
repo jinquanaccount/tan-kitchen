@@ -1250,14 +1250,16 @@
       cursor: not-allowed;
     }
 
-    .recipe-mini-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .field textarea.auto-grow {
+      min-height: 42px;
+      resize: none;
+      overflow-y: hidden;
+      line-height: 1.55;
     }
 
-    .field textarea.compact-ta {
-      min-height: 62px;
+    .field textarea.auto-grow.steps-ta {
+      min-height: 112px;
+      line-height: 1.7;
     }
 
     /* Fullscreen Lightbox */
@@ -1462,30 +1464,29 @@
             </button>
           </div>
 
-          <div class="recipe-mini-grid">
-            <div class="field">
-              <label for="dishMainInput">主食材</label>
-              <input id="dishMainInput" type="text" placeholder="如：猪肋排 500g" />
-            </div>
-            <div class="field">
-              <label for="dishSideInput">配菜 / 辅料</label>
-              <input id="dishSideInput" type="text" placeholder="如：姜片、葱段、蒜" />
-            </div>
+          <div class="field">
+            <label for="dishMainInput">主食材</label>
+            <textarea id="dishMainInput" class="auto-grow" rows="1" placeholder="如：猪肋排 500g"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="dishSideInput">配菜 / 辅料</label>
+            <textarea id="dishSideInput" class="auto-grow" rows="1" placeholder="如：生姜 4片、小葱 2根、大蒜 3瓣、胡萝卜 半根"></textarea>
           </div>
 
           <div class="field">
             <label for="dishSeasoningInput">调料</label>
-            <textarea id="dishSeasoningInput" class="compact-ta" placeholder="如：冰糖 30g、陈醋 3勺、生抽 2勺、老抽 半勺、盐 少许"></textarea>
+            <textarea id="dishSeasoningInput" class="auto-grow" rows="2" placeholder="如：冰糖 30g、陈醋 3勺、生抽 2勺、老抽 半勺、盐 少许"></textarea>
           </div>
 
           <div class="field">
             <label for="dishStepsInput">做法步骤</label>
-            <textarea id="dishStepsInput" placeholder="1. 焯水洗净&#10;2. 炒糖色上色&#10;3. 小火焖煮收汁"></textarea>
+            <textarea id="dishStepsInput" class="auto-grow steps-ta" rows="4" placeholder="1. 焯水洗净&#10;2. 炒糖色上色&#10;3. 小火焖煮收汁"></textarea>
           </div>
 
           <div class="field">
             <label for="dishTipsInput">小贴士（选填）</label>
-            <input id="dishTipsInput" type="text" placeholder="如：最后收汁多翻动避免糊锅" />
+            <textarea id="dishTipsInput" class="auto-grow" rows="1" placeholder="如：最后收汁多翻动避免糊锅"></textarea>
           </div>
 
           <button id="saveDishBtn" type="submit" class="btn-primary">保存到菜单</button>
@@ -2736,6 +2737,17 @@
         }
       }
 
+      function autoGrow(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+      }
+
+      function autoGrowAllRecipeFields() {
+        ['dishMainInput', 'dishSideInput', 'dishSeasoningInput', 'dishStepsInput', 'dishTipsInput']
+          .forEach(id => autoGrow($(id)));
+      }
+
       function resetDishForm() {
         state.editingDishId = null;
         state.pendingImageBlob = null;
@@ -2749,6 +2761,7 @@
         formSelectedCategory = cfg.CATEGORIES[0] || '家常小炒';
         renderFormCategoryPills();
         updatePhotoPreview('');
+        autoGrowAllRecipeFields();
       }
 
       function startEditDish(d) {
@@ -2772,6 +2785,7 @@
         renderFormCategoryPills();
         updatePhotoPreview(d.image_url || '');
         switchTab('add');
+        requestAnimationFrame(autoGrowAllRecipeFields);
       }
 
       function switchTab(tab) {
@@ -3001,6 +3015,9 @@
 
         // Chef Form
         renderFormCategoryPills();
+        ['dishMainInput', 'dishSideInput', 'dishSeasoningInput', 'dishStepsInput', 'dishTipsInput'].forEach(id => {
+          $(id).addEventListener('input', (e) => autoGrow(e.target));
+        });
         $('formCategoryPills').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-form-cat]');
           if (!btn) return;
@@ -3079,6 +3096,7 @@
               formSelectedCategory = r.category;
               renderFormCategoryPills();
             }
+            autoGrowAllRecipeFields();
             showToast('菜谱已自动填入，可按口味微调后保存');
           } catch (err) {
             showToast(err.message || '查询失败，请稍后重试');
