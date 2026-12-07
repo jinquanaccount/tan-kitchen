@@ -1289,30 +1289,6 @@
       color: var(--primary);
       box-shadow: 0 1px 3px rgba(31, 29, 26, 0.08);
     }
-    .ai-mic-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      border: 1px solid #E7D5C8;
-      background: var(--surface);
-      color: var(--text);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .ai-mic-btn.recording {
-      border-color: #DC2626;
-      background: #FEF2F2;
-      color: #DC2626;
-      animation: micPulse 1.2s ease-in-out infinite;
-    }
-    @keyframes micPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.25); }
-      50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); }
-    }
     .ai-assist-ta {
       width: 100%;
       min-height: 70px;
@@ -1715,10 +1691,7 @@
                 <button type="button" class="ai-mode-tab active" data-ai-mode="parse">随口记新菜</button>
                 <button type="button" class="ai-mode-tab" data-ai-mode="adjust">按话改当前</button>
               </div>
-              <button id="aiMicBtn" type="button" class="ai-mic-btn" title="点击开始语音输入（微信内也可用手机键盘麦克风）">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-                <span id="aiMicText">语音输入</span>
-              </button>
+              <span style="font-size:11.5px;color:var(--text-muted);">直接打字或用输入法语音转文字</span>
             </div>
             <textarea id="aiAssistInput" class="ai-assist-ta auto-grow" rows="2" placeholder="不想逐格填？把做法随口说/粘贴进来就行，如：“可乐鸡翅，十个鸡中翅冷水焯一下擦干煎金黄，倒一罐可乐两勺生抽半勺老抽炖十五分钟收汁，注意别烧糊”"></textarea>
             <div id="aiQuickChips" class="ai-quick-chips" style="display:none;">
@@ -3855,79 +3828,12 @@
           showToast('已恢复到 AI 修改前的内容');
         };
 
-        // Built-in Web Speech Voice Dictation (graceful fallback in WeChat webview)
-        let speechRec = null;
-        let isRecording = false;
-        let speechBaseText = '';
-        function stopVoiceRec() {
-          if (speechRec && isRecording) {
-            try { speechRec.stop(); } catch {}
-          }
-          isRecording = false;
-          $('aiMicBtn').classList.remove('recording');
-          $('aiMicText').textContent = '语音输入';
-        }
-        $('aiMicBtn').onclick = () => {
-          if (isRecording) {
-            stopVoiceRec();
-            return;
-          }
-          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) {
-            $('aiAssistInput').focus();
-            showToast('微信内请直接点手机键盘上的🎤麦克风语音输入');
-            return;
-          }
-          try {
-            speechRec = new SR();
-            speechRec.lang = 'zh-CN';
-            speechRec.continuous = true;
-            speechRec.interimResults = true;
-            speechBaseText = $('aiAssistInput').value.trim();
-            let finalText = '';
-            speechRec.onstart = () => {
-              isRecording = true;
-              $('aiMicBtn').classList.add('recording');
-              $('aiMicText').textContent = '停止录音';
-              showToast('正在听写，说完点停止即可');
-            };
-            speechRec.onresult = (ev) => {
-              let interim = '';
-              finalText = '';
-              for (let i = 0; i < ev.results.length; i++) {
-                const seg = ev.results[i][0]?.transcript || '';
-                if (ev.results[i].isFinal) finalText += seg;
-                else interim += seg;
-              }
-              const joined = [speechBaseText, (finalText + interim).trim()].filter(Boolean).join('，');
-              $('aiAssistInput').value = joined;
-              autoGrow($('aiAssistInput'));
-              $('aiAssistClearBtn').style.display = joined ? 'inline-block' : 'none';
-            };
-            speechRec.onerror = (ev) => {
-              stopVoiceRec();
-              if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-                showToast('未获得麦克风权限，也可直接用手机键盘🎤语音输入');
-              } else if (ev.error !== 'no-speech' && ev.error !== 'aborted') {
-                showToast('语音识别中断，可直接用键盘语音输入');
-              }
-            };
-            speechRec.onend = () => stopVoiceRec();
-            speechRec.start();
-          } catch {
-            stopVoiceRec();
-            $('aiAssistInput').focus();
-            showToast('可直接用手机键盘🎤语音输入');
-          }
-        };
-
         // Run AI Spoken Parse or Recipe Adjust
         $('aiAssistRunBtn').onclick = async () => {
           if (!state.isChef) {
             openChefAuth();
             return;
           }
-          stopVoiceRec();
           const rawText = $('aiAssistInput').value.trim();
           if (!rawText) {
             showToast(state.aiAssistMode === 'adjust' ? '请先说出或输入想怎么修改这道菜' : '请先随口说出或粘贴你的菜谱内容');
